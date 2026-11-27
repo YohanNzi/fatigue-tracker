@@ -8,7 +8,8 @@
 
 /* Styles cœur Material/CDK (overlays, ripple, a11y) : sans eux, dialog, infobulles et
    snackbars s'affichaient dans le flux de la page (sous le footer) au lieu de flotter. */
-@include mat.core();
+@include mat.elevation-classes();
+@include mat.app-background();
 
 $ft-light: mat.define-theme((
   color: (theme-type: light, primary: mat.$azure-palette, tertiary: mat.$blue-palette)

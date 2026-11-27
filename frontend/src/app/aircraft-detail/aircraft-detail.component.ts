@@ -24,21 +24,20 @@ import { AircraftResponse, FatigueStatusResponse, FlightReadingResponse } from '
  * lien « retour ».
  */
 @Component({
-  selector: 'app-aircraft-detail',
-  standalone: true,
-  imports: [
-    CommonModule,
-    RouterLink,
-    MatTableModule,
-    MatPaginatorModule,
-    MatCardModule,
-    MatChipsModule,
-    MatIconModule,
-    MatButtonModule,
-    MatProgressBarModule
-  ],
-  templateUrl: './aircraft-detail.component.html',
-  styleUrl: './aircraft-detail.component.scss'
+    selector: 'app-aircraft-detail',
+    imports: [
+        CommonModule,
+        RouterLink,
+        MatTableModule,
+        MatPaginatorModule,
+        MatCardModule,
+        MatChipsModule,
+        MatIconModule,
+        MatButtonModule,
+        MatProgressBarModule
+    ],
+    templateUrl: './aircraft-detail.component.html',
+    styleUrl: './aircraft-detail.component.scss'
 })
 export class AircraftDetailComponent {
   private readonly api = inject(FatigueApiService);

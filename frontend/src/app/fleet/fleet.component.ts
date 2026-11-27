@@ -23,20 +23,19 @@ import { FleetRow } from '../models/fatigue.models';
  * change la sélection. Données publiques (aucun jeton requis en lecture).
  */
 @Component({
-  selector: 'app-fleet',
-  standalone: true,
-  imports: [
-    CommonModule,
-    MatTableModule,
-    MatChipsModule,
-    MatProgressBarModule,
-    MatIconModule,
-    MatButtonModule,
-    MatTooltipModule,
-    AircraftDetailComponent
-  ],
-  templateUrl: './fleet.component.html',
-  styleUrl: './fleet.component.scss'
+    selector: 'app-fleet',
+    imports: [
+        CommonModule,
+        MatTableModule,
+        MatChipsModule,
+        MatProgressBarModule,
+        MatIconModule,
+        MatButtonModule,
+        MatTooltipModule,
+        AircraftDetailComponent
+    ],
+    templateUrl: './fleet.component.html',
+    styleUrl: './fleet.component.scss'
 })
 export class FleetComponent implements OnInit {
   private readonly api = inject(FatigueApiService);

@@ -16,17 +16,16 @@ import { AuthService } from '../core/auth.service';
  * erreur s'annoncent via {@code mat-error} et le focus va au premier champ invalide.
  */
 @Component({
-  selector: 'app-login-dialog',
-  standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatIconModule
-  ],
-  template: `
+    selector: 'app-login-dialog',
+    imports: [
+        ReactiveFormsModule,
+        MatDialogModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatButtonModule,
+        MatIconModule
+    ],
+    template: `
     <h2 mat-dialog-title>Connexion</h2>
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <mat-dialog-content>
@@ -66,8 +65,8 @@ import { AuthService } from '../core/auth.service';
       </mat-dialog-actions>
     </form>
   `,
-  styles: [
-    `
+    styles: [
+        `
       .full { width: 100%; }
       .hint { font-size: 0.82rem; color: var(--af-muted); margin: 0 0 12px; }
       .hint__link {
@@ -79,7 +78,7 @@ import { AuthService } from '../core/auth.service';
       /* 340px sur desktop, mais jamais plus large que le panneau (max 80vw) moins le padding : tient à 320px. */
       mat-dialog-content { min-width: min(340px, calc(80vw - 48px)); }
     `
-  ]
+    ]
 })
 export class LoginDialogComponent {
   private readonly fb = inject(FormBuilder);

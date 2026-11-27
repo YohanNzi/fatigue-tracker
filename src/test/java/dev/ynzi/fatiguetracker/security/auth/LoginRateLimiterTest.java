@@ -58,6 +58,25 @@ class LoginRateLimiterTest {
     }
 
     @Test
+    void checkNotBlocked_failuresFromEverChangingIps_hitGlobalCap() {
+        for (int i = 0; i < 3 * LoginRateLimiter.GLOBAL_ATTEMPTS_FACTOR; i++) {
+            rateLimiter.recordFailure("10.0.0." + i, "demo.maint");
+        }
+
+        assertThatThrownBy(() -> rateLimiter.checkNotBlocked("10.0.1.1", "demo.maint"))
+                .isInstanceOf(TooManyLoginAttemptsException.class);
+    }
+
+    @Test
+    void checkNotBlocked_belowGlobalCap_otherIpsStillAllowed() {
+        for (int i = 0; i < 3 * LoginRateLimiter.GLOBAL_ATTEMPTS_FACTOR - 1; i++) {
+            rateLimiter.recordFailure("10.0.0." + i, "demo.maint");
+        }
+
+        assertThatNoException().isThrownBy(() -> rateLimiter.checkNotBlocked("10.0.1.1", "demo.maint"));
+    }
+
+    @Test
     void recordFailure_withManyRandomUsernames_keepsMemoryBounded() {
         for (int i = 0; i < LoginRateLimiter.MAX_TRACKED_KEYS + 500; i++) {
             rateLimiter.recordFailure(IP, "random-" + i);

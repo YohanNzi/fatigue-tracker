@@ -17,32 +17,46 @@ import java.util.concurrent.ConcurrentHashMap;
  * de démo public pour tout le monde en 5 essais. Le nombre de clés suivies est borné
  * ({@link #MAX_TRACKED_KEYS}) : des noms d'utilisateur aléatoires ne peuvent plus faire grossir
  * la mémoire sans limite sur une petite instance.
+ * <p>
+ * Plafond global par identifiant ({@link #GLOBAL_ATTEMPTS_FACTOR} × la limite par IP) : derrière
+ * Render + Cloudflare, l'IP vue par l'application peut être celle d'un nœud du proxy et changer
+ * d'une requête à l'autre. Ce plafond borne la force brute sur un compte quelle que soit la
+ * fiabilité de l'IP, tout en rendant le blocage malveillant d'un compte bien plus coûteux.
  */
 @Component
 public class LoginRateLimiter {
 
     static final int MAX_TRACKED_KEYS = 10_000;
+    static final int GLOBAL_ATTEMPTS_FACTOR = 10;
+    private static final String ANY_IP = "*";
     /** Après éviction, on redescend à 90 % : le parcours complet de la table reste rare. */
     private static final int EVICTION_TARGET = MAX_TRACKED_KEYS * 9 / 10;
 
     private final ConcurrentHashMap<String, ArrayDeque<Instant>> failuresByKey = new ConcurrentHashMap<>();
     private final int maxAttempts;
+    private final int maxGlobalAttempts;
     private final Duration window;
     private final Clock clock;
 
     public LoginRateLimiter(LoginRateLimitProperties properties, Clock clock) {
         this.maxAttempts = properties.maxAttempts();
+        this.maxGlobalAttempts = properties.maxAttempts() * GLOBAL_ATTEMPTS_FACTOR;
         this.window = Duration.ofMinutes(properties.windowMinutes());
         this.clock = clock;
     }
 
     public void checkNotBlocked(String clientIp, String username) {
-        failuresByKey.computeIfPresent(key(clientIp, username), (ignored, failures) -> {
+        checkKey(key(clientIp, username), maxAttempts, username);
+        checkKey(key(ANY_IP, username), maxGlobalAttempts, username);
+    }
+
+    private void checkKey(String key, int limit, String username) {
+        failuresByKey.computeIfPresent(key, (ignored, failures) -> {
             removeExpired(failures);
             if (failures.isEmpty()) {
                 return null;
             }
-            if (failures.size() >= maxAttempts) {
+            if (failures.size() >= limit) {
                 throw new TooManyLoginAttemptsException(username);
             }
             return failures;
@@ -50,7 +64,11 @@ public class LoginRateLimiter {
     }
 
     public void recordFailure(String clientIp, String username) {
-        String key = key(clientIp, username);
+        recordKey(key(clientIp, username));
+        recordKey(key(ANY_IP, username));
+    }
+
+    private void recordKey(String key) {
         if (!failuresByKey.containsKey(key) && failuresByKey.size() >= MAX_TRACKED_KEYS) {
             makeRoom();
         }
@@ -62,6 +80,7 @@ public class LoginRateLimiter {
         });
     }
 
+    /** Un succès efface le compteur de cette IP ; le plafond global expire seul, avec sa fenêtre. */
     public void recordSuccess(String clientIp, String username) {
         failuresByKey.remove(key(clientIp, username));
     }

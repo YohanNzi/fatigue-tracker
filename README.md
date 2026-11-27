@@ -419,6 +419,8 @@ curl -i -X POST http://localhost:8080/api/fatigue/recompute
   bloquent plus le compte de démo pour tout le monde. Table bornée à 10 000 clés pour qu'une
   rafale d'identifiants aléatoires ne fasse pas grossir la mémoire. L'IP réelle derrière le proxy
   vient de `server.forward-headers-strategy: native`.
+  Derrière Render + Cloudflare, cette IP peut être celle d'un nœud du proxy : un **plafond global
+  par identifiant** (10 × la limite, soit 50 échecs en 15 min) borne la force brute dans tous les cas.
 - **Secret JWT de dev refusé en production** : avec `JWT_ALLOW_DEV_SECRET=false` (Render),
   l'application refuse de démarrer si `JWT_SECRET` manque, au lieu de signer avec la valeur
   versionnée (donc publique) d'`application.yml`.

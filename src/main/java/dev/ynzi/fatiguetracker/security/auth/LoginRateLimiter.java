@@ -22,6 +22,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class LoginRateLimiter {
 
     static final int MAX_TRACKED_KEYS = 10_000;
+    /** Après éviction, on redescend à 90 % : le parcours complet de la table reste rare. */
+    private static final int EVICTION_TARGET = MAX_TRACKED_KEYS * 9 / 10;
 
     private final ConcurrentHashMap<String, ArrayDeque<Instant>> failuresByKey = new ConcurrentHashMap<>();
     private final int maxAttempts;
@@ -68,14 +70,14 @@ public class LoginRateLimiter {
         return failuresByKey.size();
     }
 
-    /** Purge les fenêtres expirées ; si la table reste pleine, évince une entrée arbitraire. */
+    /** Purge les fenêtres expirées ; si la table reste trop pleine, évince des entrées arbitraires. */
     private void makeRoom() {
         failuresByKey.forEach((key, failures) -> failuresByKey.computeIfPresent(key, (k, f) -> {
             removeExpired(f);
             return f.isEmpty() ? null : f;
         }));
         Iterator<String> keys = failuresByKey.keySet().iterator();
-        while (failuresByKey.size() >= MAX_TRACKED_KEYS && keys.hasNext()) {
+        while (failuresByKey.size() > EVICTION_TARGET && keys.hasNext()) {
             keys.next();
             keys.remove();
         }

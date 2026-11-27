@@ -28,6 +28,10 @@ services:
     envVars:
       - key: JWT_SECRET
         generateValue: true          # secret fort généré par Render (jamais versionné)
+      - key: JWT_ALLOW_DEV_SECRET
+        value: "false"               # refuse de démarrer avec le secret de dev public
+      - key: DEMO_AUTO_RESET_ENABLED
+        value: "true"                # flotte restaurée au démarrage et toutes les 30 min
       - key: SPRING_DATASOURCE_URL
         sync: false                  # jdbc:postgresql://ep-…​.neon.tech/neondb?sslmode=require
       - key: SPRING_DATASOURCE_USERNAME

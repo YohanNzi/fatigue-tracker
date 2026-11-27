@@ -20,6 +20,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -102,13 +104,13 @@ class AuthControllerTest {
         doAnswer(invocation -> {
             failures.incrementAndGet();
             return null;
-        }).when(loginRateLimiter).recordFailure("demo.maint");
+        }).when(loginRateLimiter).recordFailure(anyString(), eq("demo.maint"));
         doAnswer(invocation -> {
             if (failures.get() >= maxAttempts) {
                 throw new TooManyLoginAttemptsException("demo.maint");
             }
             return null;
-        }).when(loginRateLimiter).checkNotBlocked("demo.maint");
+        }).when(loginRateLimiter).checkNotBlocked(anyString(), eq("demo.maint"));
 
         for (int attempt = 0; attempt < maxAttempts; attempt++) {
             performInvalidLogin().andExpect(status().isUnauthorized());

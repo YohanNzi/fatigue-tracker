@@ -9,10 +9,13 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class LoginRateLimiterTest {
+
+    private static final String IP = "203.0.113.7";
 
     private MutableClock clock;
     private LoginRateLimiter rateLimiter;
@@ -27,7 +30,7 @@ class LoginRateLimiterTest {
     void checkNotBlocked_afterMaxAttemptsFailures_blocksLogin() {
         recordFailures(3);
 
-        assertThatThrownBy(() -> rateLimiter.checkNotBlocked("demo.maint"))
+        assertThatThrownBy(() -> rateLimiter.checkNotBlocked(IP, "demo.maint"))
                 .isInstanceOf(TooManyLoginAttemptsException.class);
     }
 
@@ -36,20 +39,36 @@ class LoginRateLimiterTest {
         recordFailures(3);
         clock.advance(Duration.ofMinutes(15));
 
-        assertThatNoException().isThrownBy(() -> rateLimiter.checkNotBlocked("demo.maint"));
+        assertThatNoException().isThrownBy(() -> rateLimiter.checkNotBlocked(IP, "demo.maint"));
     }
 
     @Test
     void recordSuccess_resetsFailures() {
         recordFailures(3);
-        rateLimiter.recordSuccess("demo.maint");
+        rateLimiter.recordSuccess(IP, "demo.maint");
 
-        assertThatNoException().isThrownBy(() -> rateLimiter.checkNotBlocked("demo.maint"));
+        assertThatNoException().isThrownBy(() -> rateLimiter.checkNotBlocked(IP, "demo.maint"));
+    }
+
+    @Test
+    void checkNotBlocked_failuresFromAnotherIp_doNotLockTheAccount() {
+        recordFailures(3);
+
+        assertThatNoException().isThrownBy(() -> rateLimiter.checkNotBlocked("198.51.100.42", "demo.maint"));
+    }
+
+    @Test
+    void recordFailure_withManyRandomUsernames_keepsMemoryBounded() {
+        for (int i = 0; i < LoginRateLimiter.MAX_TRACKED_KEYS + 500; i++) {
+            rateLimiter.recordFailure(IP, "random-" + i);
+        }
+
+        assertThat(rateLimiter.trackedKeys()).isLessThanOrEqualTo(LoginRateLimiter.MAX_TRACKED_KEYS);
     }
 
     private void recordFailures(int count) {
         for (int attempt = 0; attempt < count; attempt++) {
-            rateLimiter.recordFailure("demo.maint");
+            rateLimiter.recordFailure(IP, "demo.maint");
         }
     }
 

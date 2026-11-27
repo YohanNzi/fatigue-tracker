@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -50,19 +51,21 @@ public class AuthController {
             @ApiResponse(responseCode = "401", description = "Identifiants incorrects"),
             @ApiResponse(responseCode = "429", description = "Trop de tentatives de connexion")
     })
-    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+    public LoginResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
         String username = request.username();
-        loginRateLimiter.checkNotBlocked(username);
+        // IP réelle derrière le proxy Render : server.forward-headers-strategy=native (application.yml).
+        String clientIp = httpRequest.getRemoteAddr();
+        loginRateLimiter.checkNotBlocked(clientIp, username);
 
         Authentication authentication;
         try {
             authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(username, request.password()));
         } catch (AuthenticationException ex) {
-            loginRateLimiter.recordFailure(username);
+            loginRateLimiter.recordFailure(clientIp, username);
             throw ex;
         }
-        loginRateLimiter.recordSuccess(username);
+        loginRateLimiter.recordSuccess(clientIp, username);
 
         String role = authentication.getAuthorities().stream()
                 .findFirst()

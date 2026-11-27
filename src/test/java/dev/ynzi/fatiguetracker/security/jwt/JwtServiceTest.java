@@ -65,4 +65,17 @@ class JwtServiceTest {
 
         assertThatThrownBy(() -> jwtService.parseAndValidate(expiredToken)).isInstanceOf(ExpiredJwtException.class);
     }
+
+    @Test
+    void properties_withPublicDevSecretWhenNotAllowed_refuseToStart() {
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> new JwtProperties(JwtProperties.DEV_ONLY_SECRET, 60, false))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void properties_withPublicDevSecretWhenAllowed_startInDev() {
+        org.assertj.core.api.Assertions.assertThatNoException().isThrownBy(
+                () -> new JwtProperties(JwtProperties.DEV_ONLY_SECRET, 60, true));
+    }
 }

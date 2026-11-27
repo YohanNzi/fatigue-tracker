@@ -2,6 +2,9 @@
 # 8080 par défaut en local. Bind sur 0.0.0.0 implicite (Spring Boot).
 server:
   port: ${PORT:8080}
+  # Derrière le proxy Render : Tomcat lit X-Forwarded-For uniquement depuis des proxys internes
+  # (RemoteIpValve), pour que le limiteur de connexion voie l'IP réelle du client.
+  forward-headers-strategy: native
 
 spring:
   application:
@@ -65,6 +68,12 @@ fatigue:
 app:
   cors:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  # Démo publique : remise à zéro de la flotte au démarrage puis toutes les 30 min
+  # (cf. dev.ynzi.fatiguetracker.demo.DemoAutoReset). Activée sur Render uniquement.
+  demo:
+    auto-reset:
+      enabled: ${DEMO_AUTO_RESET_ENABLED:false}
+      cron: ${DEMO_AUTO_RESET_CRON:0 */30 * * * *}
 
 management:
   endpoints:
@@ -91,3 +100,5 @@ security:
   jwt:
     secret: ${JWT_SECRET:DWDtOJsFba/vEviEk1XcCn2rMDNq3VBkE3RX4gMQSl/oGPcbt4KSCnnCn0qOQ9jm}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+    # false sur Render : l'app refuse de démarrer si JWT_SECRET manque (secret de dev public).
+    allow-dev-secret: ${JWT_ALLOW_DEV_SECRET:true}

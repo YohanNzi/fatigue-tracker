@@ -31,7 +31,8 @@ calcul normalisé sur PostgreSQL.
 
 > ⚠️ **Hébergement gratuit (Render + Neon + MongoDB Atlas)** : le service se met en veille après ~15 min d'inactivité —
 > le **premier appel peut prendre ~50 s** (démarrage à froid), c'est normal, rechargez si besoin.
-> Données de démonstration uniquement, réinitialisables.
+> Données de démonstration uniquement : la flotte est **restaurée automatiquement** à chaque démarrage
+> et toutes les 30 min (`DEMO_AUTO_RESET_ENABLED`), et à la demande via `POST /api/demo/reset` (MAINT).
 
 ## Pourquoi ce projet
 
@@ -408,6 +409,23 @@ curl -i -X POST http://localhost:8080/api/fatigue/recompute \
 # Sans token : 401 ; avec un token VIEWER : 403 (rôle insuffisant)
 curl -i -X POST http://localhost:8080/api/fatigue/recompute
 ```
+
+### Durcissement de la démo publique (revue défensive du 27/11/2026)
+
+- **Compte MAINT public assumé** : la flotte est restaurée au démarrage et toutes les 30 min
+  (`DemoAutoReset`, activé sur Render par `DEMO_AUTO_RESET_ENABLED=true`). Une démo montrée en
+  direct part donc d'un état propre, même si quelqu'un a modifié les données entre-temps.
+- **Limiteur de connexion par couple (IP, identifiant)** : quelques mauvais mots de passe ne
+  bloquent plus le compte de démo pour tout le monde. Table bornée à 10 000 clés pour qu'une
+  rafale d'identifiants aléatoires ne fasse pas grossir la mémoire. L'IP réelle derrière le proxy
+  vient de `server.forward-headers-strategy: native`.
+- **Secret JWT de dev refusé en production** : avec `JWT_ALLOW_DEV_SECRET=false` (Render),
+  l'application refuse de démarrer si `JWT_SECRET` manque, au lieu de signer avec la valeur
+  versionnée (donc publique) d'`application.yml`.
+- **Dépendances** : Spring Boot 3.5, Angular 20 (`npm audit --omit=dev` : 0 vulnérabilité).
+- **Compromis connu** : le JWT est conservé dans `localStorage` (lisible par un éventuel XSS).
+  Acceptable pour une démo sans données réelles ; en production, un cookie `HttpOnly` +
+  `SameSite` et une CSP stricte seraient préférables.
 
 ## Endpoints
 

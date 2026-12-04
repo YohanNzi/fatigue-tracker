@@ -4,6 +4,8 @@ import dev.ynzi.fatiguetracker.AbstractIntegrationTest;
 import dev.ynzi.fatiguetracker.aircraft.Aircraft;
 import dev.ynzi.fatiguetracker.aircraft.AircraftRepository;
 import dev.ynzi.fatiguetracker.fatigue.FatigueStatusRepository;
+import dev.ynzi.fatiguetracker.reading.raw.RawFlightReading;
+import dev.ynzi.fatiguetracker.reading.raw.RawFlightReadingRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -38,6 +40,9 @@ class DemoResetIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private FatigueStatusRepository fatigueStatusRepository;
 
+    @Autowired
+    private RawFlightReadingRepository rawFlightReadingRepository;
+
     @Test
     @WithMockUser(roles = "MAINT")
     void reset_restoresExactlyTheDemoFleetAndRecomputesFatigue() throws Exception {
@@ -56,5 +61,13 @@ class DemoResetIntegrationTest extends AbstractIntegrationTest {
         assertThat(fatigueStatusRepository.findAll())
                 .hasSize(5)
                 .anyMatch(status -> status.isMaintenanceAlert());
+
+        Set<Long> aircraftIds = aircraftRepository.findAll().stream()
+                .map(Aircraft::getId)
+                .collect(Collectors.toSet());
+        assertThat(rawFlightReadingRepository.findAll())
+                .hasSize(15)
+                .extracting(RawFlightReading::getAircraftId)
+                .containsOnly(aircraftIds.toArray(Long[]::new));
     }
 }

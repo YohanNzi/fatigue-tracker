@@ -19,7 +19,8 @@ Application complète déployée (front Angular + API Spring Boot mono-artefact 
 5 appareils fictifs avec un indice de fatigue déjà calculé (2 en alerte de maintenance).
 
 Persistance **polyglotte** visible en direct : les relevés bruts (schéma souple, `metadata`
-hétérogènes) sont servis depuis MongoDB, ex. `GET /api/aircraft/1/raw-readings` — à côté du
+hétérogènes) sont servis depuis MongoDB, ex. `GET /api/aircraft/{id}/raw-readings` (les `id` changent à chaque
+remise à zéro : les lire via `GET /api/aircraft`) — à côté du
 calcul normalisé sur PostgreSQL.
 
 **Comptes de démonstration :**

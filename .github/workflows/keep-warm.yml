@@ -1,0 +1,33 @@
+# Garde la démo Render éveillée en journée (offre gratuite : mise en veille après ~15 min
+# d'inactivité, puis plusieurs minutes de réveil pour la JVM sur un CPU partagé).
+#
+# - Interroge /actuator/health/liveness : public, ne touche ni PostgreSQL (Neon) ni MongoDB,
+#   donc ne réveille pas les bases à chaque ping.
+# - Plage 06:00–21:59 UTC (≈ 7 h–23 h à Paris en hiver, 8 h–24 h en été) : ~500 h/mois,
+#   sous le quota de 750 h d'instance gratuite de Render.
+# - GitHub désactive les workflows planifiés d'un dépôt public après 60 jours sans activité :
+#   le réactiver depuis l'onglet Actions si la démo se rendort.
+name: Keep demo warm
+
+on:
+  schedule:
+    - cron: "*/10 6-21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-warm
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Ping liveness (attend le réveil si besoin)
+        run: |
+          curl --fail --silent --show-error \
+               --max-time 240 --retry 1 --retry-delay 20 --retry-all-errors \
+               https://fatigue-tracker.onrender.com/actuator/health/liveness

@@ -30,8 +30,9 @@ calcul normalisé sur PostgreSQL.
 | `demo.viewer` | `viewer123`  | VIEWER | Consulter la flotte et les relevés          |
 | `demo.maint`  | `maint123`   | MAINT  | + relancer le recalcul de fatigue (batch)   |
 
-> ⚠️ **Hébergement gratuit (Render + Neon + MongoDB Atlas)** : le service se met en veille après ~15 min d'inactivité —
-> le **premier appel peut prendre ~50 s** (démarrage à froid), c'est normal, rechargez si besoin.
+> ⚠️ **Hébergement gratuit (Render + Neon + MongoDB Atlas)** : la démo est maintenue éveillée de ~7 h à 23 h (heure de Paris)
+> par un ping planifié ([`keep-warm.yml`](.github/workflows/keep-warm.yml)). En dehors de cette plage, le service se met en
+> veille après ~15 min d'inactivité et **le premier chargement peut prendre 2 à 3 minutes** (démarrage à froid) : patientez ou rechargez.
 > Données de démonstration uniquement : la flotte est **restaurée automatiquement** à chaque démarrage
 > et toutes les 30 min (`DEMO_AUTO_RESET_ENABLED`), et à la demande via `POST /api/demo/reset` (MAINT).
 

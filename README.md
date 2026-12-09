@@ -76,6 +76,15 @@ toute écriture passe la barrière **JWT/MAINT** (lecture publique) ; le recalcu
 (calcul normalisé), MongoDB archive les relevés bruts en *best-effort* (flèche pointillée = une
 panne Mongo n'empêche pas l'ingestion).
 
+### Déploiement et exploitation
+
+![Déploiement de FatigueTracker : service web Docker sur Render (offre gratuite), PostgreSQL chez Neon (source de vérité), MongoDB Atlas (relevés bruts, best-effort) ; GitHub Actions exécute la CI à chaque push et réveille la démo toutes les 10 minutes en journée.](docs/deploiement.svg)
+
+**À lire d'un coup d'œil** : la démo tient sur des **offres gratuites** sans changer une ligne de code
+entre local et production (tout passe par des variables d'environnement, aucun secret versionné) ;
+**GitHub Actions** fait deux métiers distincts, la **CI** à chaque push et le **réveil** planifié de la démo
+sur une sonde qui ne réveille pas les bases ; l'application se **remet à zéro** seule toutes les 30 min.
+
 ### Organisation du code
 
 Organisation **package-by-feature** : `aircraft` et `reading` regroupent chacun entité, repository,

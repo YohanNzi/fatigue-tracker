@@ -36,12 +36,6 @@ calcul normalisé sur PostgreSQL.
 > Données de démonstration uniquement : la flotte est **restaurée automatiquement** à chaque démarrage
 > et toutes les 30 min (`DEMO_AUTO_RESET_ENABLED`), et à la demande via `POST /api/demo/reset` (MAINT).
 
-Le [contrôle quotidien de la démo](.github/workflows/demo-smoke.yml) attend le réveil de Render,
-puis vérifie la flotte, les alertes, le détail d'un appareil et ses relevés bruts MongoDB. Il tourne
-à 12 h 17 UTC et garde la trace Playwright 7 jours en cas d'échec dans les artefacts du run.
-Pour éprouver le diagnostic, lancer **Demo smoke test** manuellement avec `simulate_outage`.
-Ce passage doit échouer sur une réponse HTTP 500 simulée dans le navigateur, sans modifier la démo.
-
 ## Pourquoi ce projet
 
 Suivre la fatigue structurelle d'une flotte d'appareils demande d'agréger, appareil par appareil,
@@ -81,6 +75,15 @@ toute écriture passe la barrière **JWT/MAINT** (lecture publique) ; le recalcu
 **job Spring Batch** déclenché à la demande ; persistance **polyglotte** — PostgreSQL fait foi
 (calcul normalisé), MongoDB archive les relevés bruts en *best-effort* (flèche pointillée = une
 panne Mongo n'empêche pas l'ingestion).
+
+### Déploiement et exploitation
+
+![Déploiement de FatigueTracker : service web Docker sur Render (offre gratuite), PostgreSQL chez Neon (source de vérité), MongoDB Atlas (relevés bruts, best-effort) ; GitHub Actions exécute la CI à chaque push et réveille la démo toutes les 10 minutes en journée.](docs/deploiement.svg)
+
+**À lire d'un coup d'œil** : la démo tient sur des **offres gratuites** sans changer une ligne de code
+entre local et production (tout passe par des variables d'environnement, aucun secret versionné) ;
+**GitHub Actions** fait deux métiers distincts, la **CI** à chaque push et le **réveil** planifié de la démo
+sur une sonde qui ne réveille pas les bases ; l'application se **remet à zéro** seule toutes les 30 min.
 
 ### Organisation du code
 
@@ -568,6 +571,14 @@ scénarios Cucumber, eux, nécessitent Docker sans repli (voir
 suivi d'une étape qui publie `target/site/jacoco/` en artefact CI téléchargeable. Les runners
 GitHub-hosted (`ubuntu-latest`) embarquent un daemon Docker actif : les tests Testcontainers et
 Cucumber s'y exécutent donc réellement, pas seulement les tests rapides.
+
+Le [contrôle Playwright](.github/workflows/demo-smoke.yml) tourne chaque matin à 07:17 UTC et
+sur les PR qui modifient le contrôle. Il attend le réveil de Render puis vérifie la flotte,
+les alertes, le détail d'un appareil et ses relevés bruts MongoDB. En cas d'échec du test,
+la trace Playwright reste disponible 14 jours dans les artefacts du run.
+Pour éprouver le diagnostic, lancer **Demo smoke** avec `simulate_outage`. Ce passage doit
+signaler une réponse HTTP 500 simulée dans le navigateur.
+En local : `cd e2e && npm ci && npx playwright install chromium && npm run test:smoke`.
 
 ## Limites assumées
 

@@ -123,7 +123,7 @@
   <text x="300" y="592" class="flow">écrit</text>
   <!-- batch -> postgres (solid) -->
   <path d="M680 552 C 620 590, 560 602, 502 616" fill="none" stroke="#42506a" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="628" y="592" class="flow">upsert état</text>
+  <text x="668" y="600" class="flow">upsert état</text>
   <!-- services -> mongo (dashed best-effort) -->
   <path d="M520 552 C 640 588, 720 600, 792 616" fill="none" stroke="#12724a" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrowGhost)"/>
   <text x="560" y="586" fill="#12724a" font-size="12" font-weight="600">archive brut</text>
@@ -133,5 +133,5 @@
   <text x="96" y="746" class="tiny">flux garanti</text>
   <line x1="210" y1="742" x2="238" y2="742" stroke="#12724a" stroke-width="2" stroke-dasharray="7 5"/>
   <text x="246" y="746" class="tiny">best-effort (une panne Mongo ne bloque pas l'ingestion)</text>
-  <text x="1060" y="746" text-anchor="end" class="tiny">Déploiement : Render (1 web service Docker + Postgres managé) · Mongo Atlas optionnel</text>
+  <text x="1060" y="766" text-anchor="end" class="tiny">Déploiement : Render (service web Docker) · PostgreSQL chez Neon · MongoDB Atlas optionnel — détail : deploiement.svg</text>
 </svg>

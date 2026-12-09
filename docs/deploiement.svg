@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 760" font-family="'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Déploiement de FatigueTracker : la démo publique tourne sur un service web Docker Render (offre gratuite) ; PostgreSQL est hébergé chez Neon (source de vérité) et MongoDB chez Atlas (relevés bruts, best-effort) ; GitHub Actions exécute la CI à chaque push et réveille la démo toutes les 10 minutes en journée.">
+  <defs>
+    <linearGradient id="titleBar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123a63"/>
+      <stop offset="1" stop-color="#0d2c4d"/>
+    </linearGradient>
+    <linearGradient id="renderFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef4fd"/>
+      <stop offset="1" stop-color="#dfeafb"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 z" fill="#42506a"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 z" fill="#12724a"/>
+    </marker>
+    <marker id="arrowAmber" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 z" fill="#b26b00"/>
+    </marker>
+    <style>
+      .lbl{fill:#0f2540;font-size:15px;font-weight:600}
+      .sub{fill:#55637a;font-size:12.5px}
+      .tiny{fill:#6b7891;font-size:11.5px}
+      .chip{fill:#0f2540;font-size:12px;font-weight:600}
+      .flow{fill:#42506a;font-size:12px;font-weight:600}
+      .amber{fill:#8a5a00;font-size:12px;font-weight:600}
+      .green{fill:#12724a;font-size:12px;font-weight:600}
+      .white{fill:#ffffff}
+    </style>
+  </defs>
+
+  <!-- background card -->
+  <rect x="0" y="0" width="1120" height="760" rx="18" fill="#f7f9fc"/>
+  <rect x="0.5" y="0.5" width="1119" height="759" rx="18" fill="none" stroke="#e2e8f0"/>
+
+  <!-- title -->
+  <rect x="28" y="26" width="1064" height="66" rx="12" fill="url(#titleBar)"/>
+  <text x="52" y="60" class="white" font-size="23" font-weight="700">FatigueTracker — déploiement et exploitation</text>
+  <text x="52" y="80" fill="#a9c2df" font-size="13">Démo publique sur offres gratuites · aucun secret versionné · CI et réveil par GitHub Actions</text>
+  <text x="1068" y="55" text-anchor="end" fill="#7fa8d6" font-size="12" font-weight="600">Render · Neon · MongoDB Atlas</text>
+  <text x="1068" y="74" text-anchor="end" fill="#7fa8d6" font-size="12">GitHub Actions · Docker multi-stage</text>
+
+  <!-- visitor -->
+  <rect x="560" y="112" width="250" height="50" rx="25" fill="#ffffff" stroke="#c3cede" stroke-width="1.5"/>
+  <text x="685" y="134" text-anchor="middle" class="lbl">Visiteur (recruteur)</text>
+  <text x="685" y="151" text-anchor="middle" class="tiny">fatigue-tracker.onrender.com</text>
+  <line x1="685" y1="162" x2="685" y2="206" stroke="#42506a" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="695" y="190" class="flow">HTTPS</text>
+
+  <!-- GitHub column -->
+  <rect x="28" y="112" width="330" height="560" rx="14" fill="#fbfcfe" stroke="#c6d0df" stroke-width="1.5"/>
+  <text x="48" y="140" class="lbl">GitHub — dépôt public</text>
+  <text x="48" y="158" class="sub">code, Dockerfile, render.yaml, workflows</text>
+
+  <!-- CI -->
+  <rect x="48" y="178" width="290" height="150" rx="10" fill="#eef2f7" stroke="#d7deea"/>
+  <text x="64" y="202" class="lbl">CI — ci.yml</text>
+  <text x="64" y="222" class="sub">à chaque push et pull request,</text>
+  <text x="64" y="239" class="sub">sur toutes les branches</text>
+  <text x="64" y="263" class="chip">./mvnw -B verify (JDK 21)</text>
+  <text x="64" y="283" class="tiny">tests unitaires · intégration Testcontainers</text>
+  <text x="64" y="299" class="tiny">(PostgreSQL réel) · BDD Cucumber</text>
+  <text x="64" y="315" class="tiny">rapport de couverture JaCoCo en artefact</text>
+
+  <!-- keep warm -->
+  <rect x="48" y="346" width="290" height="150" rx="10" fill="#fff5e3" stroke="#e0932a"/>
+  <text x="64" y="370" class="lbl">Réveil — keep-warm.yml</text>
+  <text x="64" y="390" class="sub">toutes les 10 min, de 06 h à 21 h 59 UTC</text>
+  <text x="64" y="407" class="sub">(≈ 7 h–23 h à Paris en hiver)</text>
+  <text x="64" y="431" class="chip">GET /actuator/health/liveness</text>
+  <text x="64" y="451" class="tiny">public, ne touche ni Neon ni Atlas :</text>
+  <text x="64" y="467" class="tiny">les bases restent en veille · ≈ 500 h/mois,</text>
+  <text x="64" y="483" class="tiny">sous le quota gratuit de 750 h de Render</text>
+
+  <!-- blueprint -->
+  <rect x="48" y="514" width="290" height="138" rx="10" fill="#eef2f7" stroke="#d7deea"/>
+  <text x="64" y="538" class="lbl">Blueprint — render.yaml</text>
+  <text x="64" y="558" class="sub">décrit le service web Docker</text>
+  <text x="64" y="582" class="chip">JWT_SECRET généré par Render</text>
+  <text x="64" y="600" class="chip">JWT_ALLOW_DEV_SECRET=false</text>
+  <text x="64" y="620" class="tiny">URL des bases et mots de passe saisis</text>
+  <text x="64" y="636" class="tiny">dans le tableau de bord (sync: false)</text>
+
+  <!-- arrows from GitHub to Render -->
+  <path d="M338,421 L470,421" fill="none" stroke="#b26b00" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrowAmber)"/>
+  <text x="350" y="410" class="amber">ping planifié</text>
+  <path d="M338,583 L470,583" fill="none" stroke="#42506a" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="350" y="572" class="flow">build Docker</text>
+  <text x="350" y="603" class="tiny">et déploiement</text>
+
+  <!-- Render service -->
+  <rect x="470" y="206" width="430" height="466" rx="14" fill="url(#renderFill)" stroke="#0d2540" stroke-width="1.5"/>
+  <text x="490" y="234" class="lbl">Render — service web Docker (offre gratuite)</text>
+  <text x="490" y="252" class="sub">un seul jar Spring Boot : API REST + front Angular</text>
+
+  <rect x="490" y="270" width="390" height="92" rx="10" fill="#ffffff" stroke="#c6d0df"/>
+  <text x="506" y="294" class="lbl">Cycle de vie</text>
+  <text x="506" y="314" class="sub">veille après ~15 min sans trafic</text>
+  <text x="506" y="332" class="sub">réveil à froid : 2 à 3 min (JVM sur processeur partagé)</text>
+  <text x="506" y="350" class="tiny">contrôle de santé Render : /actuator/health</text>
+
+  <rect x="490" y="376" width="390" height="112" rx="10" fill="#ffffff" stroke="#c6d0df"/>
+  <text x="506" y="400" class="lbl">Tâches planifiées dans l'application</text>
+  <text x="506" y="422" class="chip">DemoAutoReset</text>
+  <text x="632" y="422" class="sub">flotte restaurée au démarrage</text>
+  <text x="632" y="439" class="sub">puis toutes les 30 min</text>
+  <text x="506" y="463" class="chip">Recalcul de fatigue</text>
+  <text x="646" y="463" class="sub">à la demande (rôle MAINT) :</text>
+  <text x="646" y="480" class="tiny">le cron horaire reste désactivé en démo</text>
+
+  <rect x="490" y="502" width="390" height="150" rx="10" fill="#ffffff" stroke="#c6d0df"/>
+  <text x="506" y="526" class="lbl">Configuration par variables d'environnement</text>
+  <text x="506" y="548" class="tiny">SPRING_DATASOURCE_URL / USERNAME / PASSWORD → Neon</text>
+  <text x="506" y="566" class="tiny">MONGODB_URI → Atlas</text>
+  <text x="506" y="584" class="tiny">DEMO_AUTO_RESET_ENABLED=true</text>
+  <text x="506" y="602" class="tiny">JWT_SECRET (généré), JWT_ALLOW_DEV_SECRET=false :</text>
+  <text x="506" y="618" class="tiny">l'application refuse de démarrer avec le secret de dev</text>
+  <text x="506" y="640" class="chip">aucun changement de code entre local et démo</text>
+
+  <!-- Neon -->
+  <rect x="930" y="270" width="162" height="190" rx="12" fill="#e9f6ef" stroke="#0c5636" stroke-width="1.5"/>
+  <text x="946" y="296" class="lbl">Neon</text>
+  <text x="946" y="314" class="sub">PostgreSQL</text>
+  <text x="946" y="338" class="chip">source de vérité</text>
+  <text x="946" y="360" class="tiny">schéma Flyway V1–V6</text>
+  <text x="946" y="376" class="tiny">(comptes et flotte de</text>
+  <text x="946" y="392" class="tiny">démo inclus)</text>
+  <text x="946" y="414" class="tiny">hôte direct, sans pooler</text>
+  <text x="946" y="430" class="tiny">(Flyway, Spring Batch)</text>
+  <text x="946" y="448" class="tiny">veille, réveil ≈ 1 s</text>
+  <path d="M900,330 L926,330" fill="none" stroke="#42506a" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Atlas -->
+  <rect x="930" y="482" width="162" height="170" rx="12" fill="#f1ecfb" stroke="#c6d0df" stroke-width="1.5"/>
+  <text x="946" y="508" class="lbl">MongoDB Atlas</text>
+  <text x="946" y="526" class="sub">relevés bruts</text>
+  <text x="946" y="550" class="chip">best-effort</text>
+  <text x="946" y="572" class="tiny">schéma souple</text>
+  <text x="946" y="590" class="tiny">l'application démarre</text>
+  <text x="946" y="606" class="tiny">et ingère sans lui ;</text>
+  <text x="946" y="622" class="tiny">503 sur raw-readings</text>
+  <text x="946" y="638" class="tiny">s'il est indisponible</text>
+  <path d="M900,560 L926,560" fill="none" stroke="#12724a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowGreen)"/>
+
+  <!-- legend -->
+  <line x1="48" y1="704" x2="88" y2="704" stroke="#42506a" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="98" y="708" class="sub">flux garanti</text>
+  <line x1="200" y1="704" x2="240" y2="704" stroke="#12724a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowGreen)"/>
+  <text x="250" y="708" class="sub">best-effort (une panne Mongo ne bloque pas l'ingestion)</text>
+  <line x1="610" y1="704" x2="650" y2="704" stroke="#b26b00" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrowAmber)"/>
+  <text x="660" y="708" class="sub">automatisation planifiée</text>
+  <text x="48" y="738" class="tiny">GitHub désactive un workflow planifié après 60 jours sans activité sur le dépôt : le réactiver depuis l'onglet Actions si la démo se rendort.</text>
+</svg>

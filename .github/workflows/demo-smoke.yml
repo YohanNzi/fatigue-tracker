@@ -1,17 +1,26 @@
-name: Demo smoke test
+# Contrôle de fumée planifié de la démo publique (Playwright, dossier e2e/).
+#
+# - Une fois par jour, dans la plage où keep-warm.yml garde la démo éveillée : le parcours public
+#   (flotte, alertes, détail d'un appareil et relevés MongoDB) doit passer de bout en bout.
+# - En cas d'échec, la trace Playwright est disponible dans les artefacts du run.
+# - En lancement manuel, simulate_outage permet de tester le diagnostic avec une 500 dans Chromium.
+name: Demo smoke
 
 on:
   schedule:
-    # Midday within the existing keep-warm window, in both Paris time offsets.
-    - cron: '17 12 * * *'
+    - cron: "17 7 * * *"
   pull_request:
     paths:
       - '.github/workflows/demo-smoke.yml'
       - 'e2e/**'
   workflow_dispatch:
     inputs:
+      base_url:
+        description: "URL testée"
+        required: false
+        default: "https://fatigue-tracker.onrender.com"
       simulate_outage:
-        description: 'Simulate HTTP 500 in the browser to test failure diagnostics'
+        description: "Simuler une réponse HTTP 500 dans le navigateur"
         type: boolean
         default: false
 
@@ -19,43 +28,46 @@ permissions:
   contents: read
 
 concurrency:
-  group: demo-smoke-${{ inputs.simulate_outage == true && 'simulation' || 'live' }}
+  group: demo-smoke-${{ github.ref }}-${{ inputs.simulate_outage == true && 'simulation' || 'live' }}
   cancel-in-progress: false
 
 jobs:
   smoke:
-    name: ${{ inputs.simulate_outage == true && 'Simulated outage' || 'Live demo' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
       run:
         working-directory: e2e
+    env:
+      BASE_URL: ${{ inputs.base_url || 'https://fatigue-tracker.onrender.com' }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: "20"
           cache: npm
           cache-dependency-path: e2e/package-lock.json
 
-      - name: Install Playwright and Chromium
+      - name: Installer Playwright
         run: |
           npm ci
           npx playwright install --with-deps chromium
 
-      - name: Check the public demo
+      - name: Parcours public de la démo
         env:
           SIMULATE_OUTAGE: ${{ inputs.simulate_outage == true }}
         run: npm run test:smoke
 
-      - name: Keep the Playwright trace on failure
+      - name: Trace Playwright en cas d'échec
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: demo-smoke-trace
-          path: e2e/test-results/**/trace.zip
+          name: playwright-trace
+          path: e2e/test-results/
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 14

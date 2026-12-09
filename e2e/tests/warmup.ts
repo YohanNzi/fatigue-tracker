@@ -1,19 +1,26 @@
-// Réveille le service Render (offre gratuite) avant les tests et journalise le temps de réveil.
+import { setTimeout as delay } from 'node:timers/promises';
+
+// Render peut démarrer à froid. Attendre la JVM avant de contrôler les API et les bases.
 export default async function globalSetup(): Promise<void> {
   const base = process.env.BASE_URL ?? 'https://fatigue-tracker.onrender.com';
-  const t0 = Date.now();
-  const deadline = t0 + 240_000;
-  let status = 0;
+  const endpoint = new URL('/actuator/health/liveness', base);
+  const started = Date.now();
+  const deadline = started + 240_000;
+  let lastResult = 'no response';
+
   while (Date.now() < deadline) {
     try {
-      const r = await fetch(`${base}/api/aircraft`, { signal: AbortSignal.timeout(60_000) });
-      status = r.status;
-      if (r.ok) break;
-    } catch {
-      /* service encore en train de démarrer */
+      const response = await fetch(endpoint, { signal: AbortSignal.timeout(Math.min(60_000, deadline - Date.now())) });
+      lastResult = `HTTP ${response.status}`;
+      if (response.ok && (await response.json()).status === 'UP') {
+        console.log(`[warmup] ${endpoint.pathname} UP after ${((Date.now() - started) / 1000).toFixed(1)} s`);
+        return;
+      }
+      if (response.ok) lastResult += ' without status UP';
+    } catch (error) {
+      lastResult = String(error);
     }
-    await new Promise((res) => setTimeout(res, 3_000));
+    await delay(Math.max(0, Math.min(3_000, deadline - Date.now())));
   }
-  console.log(`[warmup] ${base}/api/aircraft -> ${status} en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-  if (status !== 200) throw new Error(`Démo indisponible après réveil (dernier statut ${status})`);
+  throw new Error(`[warmup] GET ${endpoint.pathname} never reported UP within 240 s (last result: ${lastResult})`);
 }

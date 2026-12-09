@@ -19,7 +19,7 @@ export default defineConfig({
   projects: [
     // Parcours public réel : doit être vert.
     { name: 'smoke', testMatch: /smoke\.spec\.ts/, timeout: 60_000 },
-    // Cas négatif : une 500 simulée doit faire échouer le parcours (test.fail) et laisser une trace.
-    { name: 'negatif', testMatch: /negatif\.spec\.ts/, timeout: 30_000, use: { trace: 'on' }, expect: { timeout: 5_000 } }
+    // Vérifie que le contrôle de flotte échoue pour la 500 simulée et conserve la trace.
+    { name: 'negatif', testMatch: /negatif\.spec\.ts/, timeout: 30_000, use: { trace: 'on' } }
   ]
 });

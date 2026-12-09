@@ -36,6 +36,12 @@ calcul normalisé sur PostgreSQL.
 > Données de démonstration uniquement : la flotte est **restaurée automatiquement** à chaque démarrage
 > et toutes les 30 min (`DEMO_AUTO_RESET_ENABLED`), et à la demande via `POST /api/demo/reset` (MAINT).
 
+Le [contrôle quotidien de la démo](.github/workflows/demo-smoke.yml) attend le réveil de Render,
+puis vérifie la flotte, les alertes, le détail d'un appareil et ses relevés bruts MongoDB. Il tourne
+à 12 h 17 UTC et garde la trace Playwright 7 jours en cas d'échec dans les artefacts du run.
+Pour éprouver le diagnostic, lancer **Demo smoke test** manuellement avec `simulate_outage`.
+Ce passage doit échouer sur une réponse HTTP 500 simulée dans le navigateur, sans modifier la démo.
+
 ## Pourquoi ce projet
 
 Suivre la fatigue structurelle d'une flotte d'appareils demande d'agréger, appareil par appareil,

@@ -572,9 +572,12 @@ suivi d'une étape qui publie `target/site/jacoco/` en artefact CI téléchargea
 GitHub-hosted (`ubuntu-latest`) embarquent un daemon Docker actif : les tests Testcontainers et
 Cucumber s'y exécutent donc réellement, pas seulement les tests rapides.
 
-`.github/workflows/demo-smoke.yml` : chaque matin (07:17 UTC), un **contrôle de fumée Playwright**
-(`e2e/`) parcourt la démo publique comme un visiteur : flotte, alertes, détail d'un appareil et ses
-relevés. Un échec déclenche le mail d'alerte de GitHub et joint la trace Playwright au run.
+Le [contrôle Playwright](.github/workflows/demo-smoke.yml) tourne chaque matin à 07:17 UTC et
+sur les PR qui modifient le contrôle. Il attend le réveil de Render puis vérifie la flotte,
+les alertes, le détail d'un appareil et ses relevés bruts MongoDB. En cas d'échec du test,
+la trace Playwright reste disponible 14 jours dans les artefacts du run.
+Pour éprouver le diagnostic, lancer **Demo smoke** avec `simulate_outage`. Ce passage doit
+signaler une réponse HTTP 500 simulée dans le navigateur.
 En local : `cd e2e && npm ci && npx playwright install chromium && npm run test:smoke`.
 
 ## Limites assumées

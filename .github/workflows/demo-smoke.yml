@@ -1,29 +1,34 @@
 # Contrôle de fumée planifié de la démo publique (Playwright, dossier e2e/).
 #
 # - Une fois par jour, dans la plage où keep-warm.yml garde la démo éveillée : le parcours public
-#   (flotte, alertes, détail d'un appareil) doit passer de bout en bout, pas seulement /liveness.
-# - Alerte : GitHub envoie un mail quand un workflow planifié échoue (à la personne qui a modifié
-#   le cron en dernier). Trace Playwright jointe au run en cas d'échec.
-# - Lancement manuel possible ; `base_url` permet de provoquer un échec volontaire (ex. une URL
-#   qui n'existe pas) pour vérifier que l'alerte part bien. Un chemin inconnu ne suffit pas (la SPA
-#   répond 200 partout) : changer l'hôte, ex. https://fatigue-tracker-panne-volontaire.onrender.com.
+#   (flotte, alertes, détail d'un appareil et relevés MongoDB) doit passer de bout en bout.
+# - En cas d'échec, la trace Playwright est disponible dans les artefacts du run.
+# - En lancement manuel, simulate_outage permet de tester le diagnostic avec une 500 dans Chromium.
 name: Demo smoke
 
 on:
   schedule:
     - cron: "17 7 * * *"
+  pull_request:
+    paths:
+      - '.github/workflows/demo-smoke.yml'
+      - 'e2e/**'
   workflow_dispatch:
     inputs:
       base_url:
-        description: "URL testée (changer pour provoquer un échec volontaire)"
+        description: "URL testée"
         required: false
         default: "https://fatigue-tracker.onrender.com"
+      simulate_outage:
+        description: "Simuler une réponse HTTP 500 dans le navigateur"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: demo-smoke
+  group: demo-smoke-${{ github.ref }}-${{ inputs.simulate_outage == true && 'simulation' || 'live' }}
   cancel-in-progress: false
 
 jobs:
@@ -38,6 +43,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Node 20
         uses: actions/setup-node@v4
@@ -52,7 +59,9 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Parcours public de la démo
-        run: npx playwright test --project=smoke
+        env:
+          SIMULATE_OUTAGE: ${{ inputs.simulate_outage == true }}
+        run: npm run test:smoke
 
       - name: Trace Playwright en cas d'échec
         if: failure()
@@ -60,4 +69,5 @@ jobs:
         with:
           name: playwright-trace
           path: e2e/test-results/
+          if-no-files-found: ignore
           retention-days: 14

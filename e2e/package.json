@@ -1,0 +1,14 @@
+{
+  "name": "fatigue-tracker-e2e",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Contrôle de fumée Playwright de la démo publique",
+  "scripts": {
+    "test": "playwright test",
+    "test:smoke": "playwright test --project=smoke",
+    "test:negatif": "playwright test --project=negatif"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

@@ -572,6 +572,11 @@ suivi d'une étape qui publie `target/site/jacoco/` en artefact CI téléchargea
 GitHub-hosted (`ubuntu-latest`) embarquent un daemon Docker actif : les tests Testcontainers et
 Cucumber s'y exécutent donc réellement, pas seulement les tests rapides.
 
+`.github/workflows/demo-smoke.yml` : chaque matin (07:17 UTC), un **contrôle de fumée Playwright**
+(`e2e/`) parcourt la démo publique comme un visiteur : flotte, alertes, détail d'un appareil et ses
+relevés. Un échec déclenche le mail d'alerte de GitHub et joint la trace Playwright au run.
+En local : `cd e2e && npm ci && npx playwright install chromium && npm run test:smoke`.
+
 ## Limites assumées
 
 - **Formule de fatigue illustrative** (voir disclaimer en tête de README et section Batch) :

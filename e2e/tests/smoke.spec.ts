@@ -38,9 +38,18 @@ test('parcours public : flotte, alertes, détail appareil et relevés bruts', as
   const selected = aircraft.find((item) => item.registration === registration);
   if (!selected) throw new Error(`Missing ${registration} in GET /api/aircraft`);
   const rawPath = `/api/aircraft/${selected.id}/raw-readings`;
-  const rawReadings = await page.request.get(rawPath, { params: { size: 1 }, timeout: 15_000 });
-  expect(rawReadings.status(), `GET ${rawPath} returned HTTP ${rawReadings.status()}`).toBe(200);
-  const payload: { content?: unknown } | null = await rawReadings.json();
-  const content = payload?.content;
-  expect(Array.isArray(content) ? content.length : 0, `GET ${rawPath} returned no MongoDB readings`).toBeGreaterThan(0);
+
+  // The demo reset loads MongoDB after the relational fleet is available.
+  await expect.poll(async () => {
+    const rawReadings = await page.request.get(rawPath, { params: { size: 1 }, timeout: 5_000 });
+    expect(rawReadings.status(), `GET ${rawPath} returned HTTP ${rawReadings.status()}`).toBe(200);
+    const payload: { content?: unknown } | null = await rawReadings.json();
+    const content = payload?.content;
+    if (!Array.isArray(content)) throw new Error(`GET ${rawPath} returned an invalid MongoDB readings page`);
+    return content.length;
+  }, {
+    message: `GET ${rawPath} returned no MongoDB readings`,
+    intervals: [1_000, 2_000, 3_000],
+    timeout: 12_000
+  }).toBeGreaterThan(0);
 });

@@ -172,6 +172,11 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Poste de dev uniquement (spring-boot:run) : accepte le secret JWT de dev.
+                         Sans effet sur le jar livré, qui refuse ce secret par défaut. -->
+                    <jvmArguments>-Dsecurity.jwt.allow-dev-secret=true</jvmArguments>
+                </configuration>
             </plugin>
 
             <!-- Couverture de tests (J4) : instrumentation à test, rapport HTML +

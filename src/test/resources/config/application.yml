@@ -1,0 +1,6 @@
+# Tests uniquement : le secret JWT de dev (public) reste accepté pour que les tests
+# Spring démarrent sans JWT_SECRET. Fusionné par-dessus classpath:application.yml
+# (classpath:/config/ est prioritaire) ; absent du jar livré.
+security:
+  jwt:
+    allow-dev-secret: true

@@ -100,5 +100,7 @@ security:
   jwt:
     secret: ${JWT_SECRET:DWDtOJsFba/vEviEk1XcCn2rMDNq3VBkE3RX4gMQSl/oGPcbt4KSCnnCn0qOQ9jm}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
-    # false sur Render : l'app refuse de démarrer si JWT_SECRET manque (secret de dev public).
-    allow-dev-secret: ${JWT_ALLOW_DEV_SECRET:true}
+    # Refusé par défaut (fail-closed) : sans JWT_SECRET, l'app refuse de démarrer plutôt que de
+    # signer avec le secret de dev public. Autorisé seulement en local (spring-boot:run,
+    # docker-compose) et dans les tests (src/test/resources/config/application.yml).
+    allow-dev-secret: ${JWT_ALLOW_DEV_SECRET:false}

@@ -57,6 +57,8 @@ services:
       # lorsque la variable d'env est absente, pas lorsqu'elle vaut "". Pour surcharger le
       # secret (obligatoire en dehors d'un poste de dev local, voir README section Sécurité) :
       # exporter JWT_SECRET dans le shell avant `docker-compose up`, ou l'ajouter ici en dur.
+      # Compose = poste de dev local : le secret de dev (public) est accepté ici seulement.
+      JWT_ALLOW_DEV_SECRET: "true"
       JWT_EXPIRATION_MINUTES: ${JWT_EXPIRATION_MINUTES:-60}
     ports:
       - "${APP_PORT:-8080}:8080"

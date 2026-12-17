@@ -12,7 +12,8 @@ import org.springframework.boot.context.properties.bind.ConstructorBinding;
  *                        d'application.yml est explicitement marquée "dev only" et ne
  *                        doit jamais servir en production.
  * @param expirationMinutes durée de validité d'un token émis
- * @param allowDevSecret  false hors poste de dev : interdit de démarrer avec le secret versionné
+ * @param allowDevSecret  false par défaut (fail-closed) : interdit de démarrer avec le secret
+ *                        versionné ; true seulement en local et dans les tests
  */
 @ConfigurationProperties(prefix = "security.jwt")
 public record JwtProperties(String secret, long expirationMinutes, boolean allowDevSecret) {

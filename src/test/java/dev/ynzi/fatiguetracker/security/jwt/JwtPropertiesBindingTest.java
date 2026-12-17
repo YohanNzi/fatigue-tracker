@@ -36,6 +36,16 @@ class JwtPropertiesBindingTest {
                 .hasRootCauseInstanceOf(IllegalStateException.class);
     }
 
+    @Test
+    void bind_withoutAllowFlag_refusesDevSecret() {
+        // Fail-closed : un environnement qui n'a rien configuré ne doit pas signer avec le secret public.
+        assertThatThrownBy(() -> bind(Map.of(
+                "security.jwt.secret", JwtProperties.DEV_ONLY_SECRET,
+                "security.jwt.expiration-minutes", "60")))
+                .isInstanceOf(BindException.class)
+                .hasRootCauseInstanceOf(IllegalStateException.class);
+    }
+
     private static JwtProperties bind(Map<String, String> values) {
         return new Binder(new MapConfigurationPropertySource(values))
                 .bind("security.jwt", JwtProperties.class)

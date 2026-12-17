@@ -432,9 +432,11 @@ curl -i -X POST http://localhost:8080/api/fatigue/recompute
   vient de `server.forward-headers-strategy: native`.
   Derrière Render + Cloudflare, cette IP peut être celle d'un nœud du proxy : un **plafond global
   par identifiant** (10 × la limite, soit 50 échecs en 15 min) borne la force brute dans tous les cas.
-- **Secret JWT de dev refusé en production** : avec `JWT_ALLOW_DEV_SECRET=false` (Render),
-  l'application refuse de démarrer si `JWT_SECRET` manque, au lieu de signer avec la valeur
-  versionnée (donc publique) d'`application.yml`.
+- **Secret JWT de dev refusé par défaut** (fail-closed) : sans `JWT_SECRET`, l'application
+  refuse de démarrer au lieu de signer avec la valeur versionnée (donc publique)
+  d'`application.yml`. Le secret de dev n'est accepté qu'en local (`spring-boot:run`,
+  `docker-compose`, `JWT_ALLOW_DEV_SECRET=true`) et dans les tests. Render le refuse aussi
+  explicitement (`JWT_ALLOW_DEV_SECRET=false`).
 - **Dépendances** : Spring Boot 3.5, Angular 20 (`npm audit --omit=dev` : 0 vulnérabilité).
 - **Compromis connu** : le JWT est conservé dans `localStorage` (lisible par un éventuel XSS).
   Acceptable pour une démo sans données réelles ; en production, un cookie `HttpOnly` +
@@ -624,7 +626,8 @@ docker compose up -d postgres
 # 2. Build front + back dans un seul jar (profil fullstack : installe Node, build Angular, l'embarque)
 ./mvnw -Pfullstack package -DskipTests
 # 3. Lancer
-POSTGRES_HOST=localhost java -jar target/fatigue-tracker-0.1.0-SNAPSHOT.jar
+# (JWT_ALLOW_DEV_SECRET=true : en local seulement, le jar refuse sinon le secret de dev public)
+POSTGRES_HOST=localhost JWT_ALLOW_DEV_SECRET=true java -jar target/fatigue-tracker-0.1.0-SNAPSHOT.jar
 # 4. Ouvrir http://localhost:8080  (UI + API + Swagger sur la même origine)
 ```
 

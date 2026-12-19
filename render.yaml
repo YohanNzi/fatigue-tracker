@@ -25,6 +25,7 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /actuator/health
+    autoDeployTrigger: checksPass    # déploie seulement si la CI GitHub du commit est verte (jamais sur un push rouge)
     envVars:
       - key: JWT_SECRET
         generateValue: true          # secret fort généré par Render (jamais versionné)

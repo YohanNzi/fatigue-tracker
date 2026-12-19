@@ -3,6 +3,8 @@
 # session cloud) et à lancer à la main. Depuis un clone neuf, sur Ubuntu/WSL ou en cloud.
 # La CI (.github/workflows/ci.yml) reste la référence et lance les mêmes contrôles.
 cd "$(dirname "$0")/.." || exit 1
+# Node du poste (nvm) plutôt qu'un npm Windows trouvé par l'interop WSL
+[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh" >/dev/null
 failed=()
 
 # Backend : unitaires + Testcontainers + Cucumber + seuil JaCoCo (Docker requis)

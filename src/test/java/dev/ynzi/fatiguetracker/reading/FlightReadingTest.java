@@ -34,6 +34,29 @@ class FlightReadingTest {
                 .hasMessageContaining("facteur de charge");
     }
 
+    /** 1e200 est fini mais donne un indice infini une fois élevé au cube. */
+    @ParameterizedTest
+    @ValueSource(doubles = {20.001, 1e200})
+    void implausibleLoadFactor_isRejected(double maxLoadFactor) {
+        assertThatThrownBy(() -> new FlightReading(AIRCRAFT, RECORDED_AT, 1, maxLoadFactor, 1.0))
+                .isInstanceOf(DomainRuleViolationException.class)
+                .hasMessageContaining("facteur de charge");
+    }
+
+    @Test
+    void implausibleCycles_areRejected() {
+        assertThatThrownBy(() -> new FlightReading(AIRCRAFT, RECORDED_AT, 100_001, 1.0, 1.0))
+                .isInstanceOf(DomainRuleViolationException.class)
+                .hasMessageContaining("cycles");
+    }
+
+    @Test
+    void readingAtTheLimits_isCreated() {
+        FlightReading reading = new FlightReading(AIRCRAFT, RECORDED_AT, 100_000, 20.0, 1.0);
+
+        assertThat(reading.getMaxLoadFactor()).isEqualTo(20.0);
+    }
+
     @Test
     void negativeCycles_areRejected() {
         assertThatThrownBy(() -> new FlightReading(AIRCRAFT, RECORDED_AT, -1, 1.0, 1.0))

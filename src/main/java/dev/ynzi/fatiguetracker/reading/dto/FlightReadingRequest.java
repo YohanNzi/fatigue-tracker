@@ -1,5 +1,8 @@
 package dev.ynzi.fatiguetracker.reading.dto;
 
+import dev.ynzi.fatiguetracker.reading.FlightReading;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -25,9 +28,11 @@ public record FlightReadingRequest(
         Instant recordedAt,
 
         @PositiveOrZero(message = "Le nombre de cycles doit être positif ou nul")
+        @Max(value = FlightReading.MAX_CYCLES, message = "Le nombre de cycles ne peut pas dépasser {value}")
         int cycles,
 
         @Positive(message = "Le facteur de charge maximal doit être strictement positif")
+        @DecimalMax(value = "" + FlightReading.MAX_LOAD_FACTOR, message = "Le facteur de charge maximal ne peut pas dépasser {value}")
         double maxLoadFactor,
 
         @PositiveOrZero(message = "Les heures de vol doivent être positives ou nulles")

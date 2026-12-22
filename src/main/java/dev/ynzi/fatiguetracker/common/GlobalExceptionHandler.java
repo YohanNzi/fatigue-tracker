@@ -1,6 +1,7 @@
 package dev.ynzi.fatiguetracker.common;
 
 import dev.ynzi.fatiguetracker.aircraft.AircraftNotFoundException;
+import dev.ynzi.fatiguetracker.aircraft.DuplicateRegistrationException;
 import dev.ynzi.fatiguetracker.fatigue.FatigueRecomputeException;
 import dev.ynzi.fatiguetracker.security.auth.TooManyLoginAttemptsException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -40,6 +41,18 @@ public class GlobalExceptionHandler {
                 request.getRequestURI()
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    @ExceptionHandler(DuplicateRegistrationException.class)
+    public ResponseEntity<ApiError> handleDuplicateRegistration(DuplicateRegistrationException ex,
+                                                                HttpServletRequest request) {
+        ApiError body = ApiError.of(
+                HttpStatus.CONFLICT.value(),
+                HttpStatus.CONFLICT.getReasonPhrase(),
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 
     @ExceptionHandler(FatigueRecomputeException.class)

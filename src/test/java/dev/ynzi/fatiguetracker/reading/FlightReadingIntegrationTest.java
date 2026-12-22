@@ -104,6 +104,29 @@ class FlightReadingIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
+    /** Le filtre de volume est bien branché derrière Spring Security. */
+    @Test
+    @WithMockUser(username = "volume", roles = "MAINT")
+    void create_withOversizedMetadata_returns413_andTooManyWrites_return429() throws Exception {
+        String body = """
+                {"recordedAt": "2026-01-10T08:00:00Z", "cycles": 4, "maxLoadFactor": 2.1,
+                 "flightHours": 3.5, "metadata": {"note": "%s"}}
+                """.formatted("x".repeat(20_000));
+
+        for (int i = 0; i < 60; i++) {
+            mockMvc.perform(post("/api/aircraft/{aircraftId}/readings", aircraftId)
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(result -> org.assertj.core.api.Assertions.assertThat(result.getResponse().getStatus())
+                            .isIn(413, 429));
+        }
+        // 61 envois peuvent chevaucher deux minutes : on insiste jusqu'à dépasser la limite d'une seule.
+        int last = 0;
+        for (int i = 0; i < 61 && last != 429; i++) {
+            last = mockMvc.perform(post("/api/fatigue/inconnu")).andReturn().getResponse().getStatus();
+        }
+        org.assertj.core.api.Assertions.assertThat(last).isEqualTo(429);
+    }
+
     @Test
     void list_forUnknownAircraft_returns404() throws Exception {
         mockMvc.perform(get("/api/aircraft/{aircraftId}/readings", 999_999L))

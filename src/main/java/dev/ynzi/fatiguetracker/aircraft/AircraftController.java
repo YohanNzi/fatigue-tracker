@@ -57,7 +57,8 @@ public class AircraftController {
             @ApiResponse(responseCode = "201", description = "Appareil créé"),
             @ApiResponse(responseCode = "400", description = "Données de l'appareil invalides"),
             @ApiResponse(responseCode = "401", description = "Authentification requise"),
-            @ApiResponse(responseCode = "403", description = "Rôle MAINT requis")
+            @ApiResponse(responseCode = "403", description = "Rôle MAINT requis"),
+            @ApiResponse(responseCode = "409", description = "Immatriculation déjà utilisée")
     })
     public ResponseEntity<AircraftResponse> create(@Valid @RequestBody AircraftRequest request,
                                                      UriComponentsBuilder uriComponentsBuilder) {
@@ -73,7 +74,8 @@ public class AircraftController {
             @ApiResponse(responseCode = "400", description = "Données de l'appareil invalides"),
             @ApiResponse(responseCode = "401", description = "Authentification requise"),
             @ApiResponse(responseCode = "403", description = "Rôle MAINT requis"),
-            @ApiResponse(responseCode = "404", description = "Appareil introuvable")
+            @ApiResponse(responseCode = "404", description = "Appareil introuvable"),
+            @ApiResponse(responseCode = "409", description = "Immatriculation déjà utilisée")
     })
     public AircraftResponse update(@PathVariable Long id, @Valid @RequestBody AircraftRequest request) {
         return AircraftResponse.from(aircraftService.update(id, request));

@@ -116,6 +116,20 @@ class FlightReadingControllerTest {
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("maxLoadFactor"));
     }
 
+    /** Fini mais absurde : l'indice de fatigue deviendrait infini (puissance dans le calcul). */
+    @Test
+    @WithMockUser(roles = "MAINT")
+    void create_withHugeLoadFactor_returns400WithFieldErrors() throws Exception {
+        FlightReadingRequest invalidRequest = new FlightReadingRequest(Instant.parse("2026-01-01T10:00:00Z"), 100, 1e200, 2.5);
+
+        mockMvc.perform(post("/api/aircraft/{aircraftId}/readings", 1L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalidRequest)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("maxLoadFactor"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("Le facteur de charge maximal ne peut pas dépasser 20"));
+    }
+
     /** Défense en profondeur : une violation d'invariant levée par le domaine est aussi traduite en 400. */
     @Test
     @WithMockUser(roles = "MAINT")

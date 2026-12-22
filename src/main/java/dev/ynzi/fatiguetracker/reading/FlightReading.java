@@ -37,6 +37,14 @@ import static dev.ynzi.fatiguetracker.common.DomainRuleViolationException.requir
 @Table(name = "flight_reading")
 public class FlightReading {
 
+    /**
+     * Plafonds de plausibilité, très au-dessus du réel (un avion de chasse encaisse environ
+     * 9 g). Le facteur de charge est élevé à une puissance dans le calcul : sans plafond, une
+     * valeur finie comme 1e200 donnait un indice infini, pour l'appareil et pour la flotte.
+     */
+    public static final int MAX_LOAD_FACTOR = 20;
+    public static final int MAX_CYCLES = 100_000;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -74,8 +82,14 @@ public class FlightReading {
         if (cycles < 0) {
             throw new DomainRuleViolationException("Le nombre de cycles doit être positif ou nul");
         }
+        if (cycles > MAX_CYCLES) {
+            throw new DomainRuleViolationException("Le nombre de cycles ne peut pas dépasser " + MAX_CYCLES);
+        }
         this.cycles = cycles;
         this.maxLoadFactor = requireStrictlyPositive(maxLoadFactor, "Le facteur de charge maximal doit être strictement positif");
+        if (maxLoadFactor > MAX_LOAD_FACTOR) {
+            throw new DomainRuleViolationException("Le facteur de charge maximal ne peut pas dépasser " + MAX_LOAD_FACTOR);
+        }
         this.flightHours = requirePositiveOrZero(flightHours, "Les heures de vol doivent être positives ou nulles");
     }
 

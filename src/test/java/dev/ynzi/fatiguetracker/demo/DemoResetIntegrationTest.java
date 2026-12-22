@@ -3,6 +3,7 @@ package dev.ynzi.fatiguetracker.demo;
 import dev.ynzi.fatiguetracker.AbstractIntegrationTest;
 import dev.ynzi.fatiguetracker.aircraft.Aircraft;
 import dev.ynzi.fatiguetracker.aircraft.AircraftRepository;
+import dev.ynzi.fatiguetracker.fatigue.FatigueService;
 import dev.ynzi.fatiguetracker.fatigue.FatigueStatusRepository;
 import dev.ynzi.fatiguetracker.reading.raw.RawFlightReading;
 import dev.ynzi.fatiguetracker.reading.raw.RawFlightReadingRepository;
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
@@ -43,6 +45,12 @@ class DemoResetIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private RawFlightReadingRepository rawFlightReadingRepository;
 
+    @Autowired
+    private FatigueService fatigueService;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @Test
     @WithMockUser(roles = "MAINT")
     void reset_restoresExactlyTheDemoFleetAndRecomputesFatigue() throws Exception {
@@ -69,5 +77,23 @@ class DemoResetIntegrationTest extends AbstractIntegrationTest {
                 .hasSize(15)
                 .extracting(RawFlightReading::getAircraftId)
                 .containsOnly(aircraftIds.toArray(Long[]::new));
+    }
+
+    @Test
+    @WithMockUser(roles = "MAINT")
+    void reset_purgesOldBatchHistoryButKeepsRecentAndRunningExecutions() throws Exception {
+        long old = fatigueService.recompute().getId();
+        long running = fatigueService.recompute().getId();
+        long recent = fatigueService.recompute().getId();
+        jdbcTemplate.update("UPDATE batch_job_execution SET end_time = end_time - INTERVAL '1 hour' WHERE job_execution_id = ?", old);
+        jdbcTemplate.update("UPDATE batch_job_execution SET end_time = NULL WHERE job_execution_id = ?", running);
+
+        mockMvc.perform(post("/api/demo/reset")).andExpect(status().isOk());
+
+        assertThat(jdbcTemplate.queryForList("SELECT job_execution_id FROM batch_job_execution", Long.class))
+                .contains(running, recent)
+                .doesNotContain(old);
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM batch_job_instance", Long.class))
+                .isEqualTo(jdbcTemplate.queryForObject("SELECT count(*) FROM batch_job_execution", Long.class));
     }
 }

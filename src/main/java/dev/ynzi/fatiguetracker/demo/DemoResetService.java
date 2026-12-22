@@ -2,6 +2,7 @@ package dev.ynzi.fatiguetracker.demo;
 
 import dev.ynzi.fatiguetracker.aircraft.AircraftRepository;
 import dev.ynzi.fatiguetracker.fatigue.FatigueService;
+import dev.ynzi.fatiguetracker.fatigue.batch.BatchHistoryCleaner;
 import dev.ynzi.fatiguetracker.reading.FlightReadingRepository;
 import dev.ynzi.fatiguetracker.reading.raw.RawFlightReading;
 import dev.ynzi.fatiguetracker.reading.raw.RawFlightReadingRepository;
@@ -16,6 +17,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import javax.sql.DataSource;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Map;
 
 @Service
@@ -29,6 +31,7 @@ public class DemoResetService {
     private final FlightReadingRepository flightReadingRepository;
     private final RawFlightReadingRepository rawFlightReadingRepository;
     private final FatigueService fatigueService;
+    private final BatchHistoryCleaner batchHistoryCleaner;
     private final DataSource dataSource;
     private final TransactionTemplate transactionTemplate;
 
@@ -36,12 +39,14 @@ public class DemoResetService {
                             FlightReadingRepository flightReadingRepository,
                             RawFlightReadingRepository rawFlightReadingRepository,
                             FatigueService fatigueService,
+                            BatchHistoryCleaner batchHistoryCleaner,
                             DataSource dataSource,
                             PlatformTransactionManager transactionManager) {
         this.aircraftRepository = aircraftRepository;
         this.flightReadingRepository = flightReadingRepository;
         this.rawFlightReadingRepository = rawFlightReadingRepository;
         this.fatigueService = fatigueService;
+        this.batchHistoryCleaner = batchHistoryCleaner;
         this.dataSource = dataSource;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
@@ -55,6 +60,7 @@ public class DemoResetService {
         transactionTemplate.executeWithoutResult(status -> wipeAndSeed());
         fatigueService.recompute();
         reseedRawReadings();
+        purgeBatchHistory();
         return Math.toIntExact(aircraftRepository.count());
     }
 
@@ -79,6 +85,18 @@ public class DemoResetService {
                     .toList());
         } catch (RuntimeException e) {
             LOGGER.warn("Réalimentation des relevés bruts (Mongo) échouée", e);
+        }
+    }
+
+    /**
+     * Garde les 5 dernières minutes : la liste des exécutions à purger reste ainsi figée même si
+     * un autre recalcul se termine pendant la purge. Un échec ne fait pas échouer la remise à zéro.
+     */
+    private void purgeBatchHistory() {
+        try {
+            batchHistoryCleaner.deleteFinishedBefore(LocalDateTime.now().minusMinutes(5));
+        } catch (RuntimeException e) {
+            LOGGER.warn("Purge de l'historique Spring Batch échouée", e);
         }
     }
 

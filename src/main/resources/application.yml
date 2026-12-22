@@ -68,6 +68,11 @@ fatigue:
 app:
   cors:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  # Bornes des écritures (cf. dev.ynzi.fatiguetracker.web.WriteLimitFilter) : le compte MAINT de
+  # la démo est public. 60 écritures de 16 Ko par minute = 29 Mo au plus entre deux remises à zéro.
+  write-limits:
+    max-body-bytes: ${WRITE_MAX_BODY_BYTES:16384}
+    max-writes-per-minute: ${WRITE_MAX_PER_MINUTE:60}
   # Démo publique : remise à zéro de la flotte au démarrage puis toutes les 30 min
   # (cf. dev.ynzi.fatiguetracker.demo.DemoAutoReset). Activée sur Render uniquement.
   demo:

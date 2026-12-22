@@ -156,10 +156,12 @@ export class FleetComponent implements OnInit {
 
   /** Erreur persistante (pas de durée) : elle reste jusqu'à ce que l'utilisateur la ferme. */
   private showError(status: number, action: string): void {
-    const message =
-      status === 401 || status === 403
-        ? `Connectez-vous avec un compte Maintenance pour ${action}.`
-        : `Impossible de ${action} : serveur injoignable. Réessayez dans quelques secondes.`;
+    let message = `Impossible de ${action} : serveur injoignable. Réessayez dans quelques secondes.`;
+    if (status === 401 || status === 403) {
+      message = `Connectez-vous avec un compte Maintenance pour ${action}.`;
+    } else if (status === 429) {
+      message = `Trop d'actions en peu de temps. Réessayez dans une minute pour ${action}.`;
+    }
     this.snackBar.open(message, 'Fermer', { politeness: 'assertive' });
   }
 

@@ -437,6 +437,12 @@ curl -i -X POST http://localhost:8080/api/fatigue/recompute
   d'`application.yml`. Le secret de dev n'est accepté qu'en local (`spring-boot:run`,
   `docker-compose`, `JWT_ALLOW_DEV_SECRET=true`) et dans les tests. Render le refuse aussi
   explicitement (`JWT_ALLOW_DEV_SECRET=false`).
+- **Volume des écritures borné** (audit du 22/12/2026) : corps de 16 Ko au plus (413) et
+  60 écritures par compte et par minute (429), voir `web/WriteLimitFilter`. La remise à zéro purge
+  aussi l'historique Spring Batch, que le framework ne supprime jamais. Contrepartie : le compte de
+  démo étant partagé, un visiteur qui abuse bloque les écritures des autres pendant une minute.
+- **Relevés plausibles seulement** : facteur de charge ≤ 20 et cycles ≤ 100 000, sinon 400. Une
+  valeur finie mais énorme rendait l'indice de fatigue infini.
 - **Dépendances** : Spring Boot 3.5, Angular 20 (`npm audit --omit=dev` : 0 vulnérabilité).
 - **Compromis connu** : le JWT est conservé dans `localStorage` (lisible par un éventuel XSS).
   Acceptable pour une démo sans données réelles ; en production, un cookie `HttpOnly` +
@@ -448,8 +454,8 @@ curl -i -X POST http://localhost:8080/api/fatigue/recompute
 |---------|-----------------------------------------|----------------|----------------|----------------------------------------|
 | GET     | `/api/aircraft`                         | public         | 200            | —                                     |
 | GET     | `/api/aircraft/{id}`                    | public         | 200            | 404 si absent                         |
-| POST    | `/api/aircraft`                         | `MAINT`        | 201 + Location | 401 sans token, 403 si rôle insuffisant, 400 si corps invalide |
-| PUT     | `/api/aircraft/{id}`                    | `MAINT`        | 200            | 401/403, 404 si absent, 400 si corps invalide |
+| POST    | `/api/aircraft`                         | `MAINT`        | 201 + Location | 401 sans token, 403 si rôle insuffisant, 400 si corps invalide, 409 si immatriculation déjà utilisée |
+| PUT     | `/api/aircraft/{id}`                    | `MAINT`        | 200            | 401/403, 404 si absent, 400 si corps invalide, 409 si immatriculation déjà utilisée |
 | DELETE  | `/api/aircraft/{id}`                    | `MAINT`        | 204            | 401/403, 404 si absent                |
 | GET     | `/api/aircraft/{aircraftId}/readings`   | public         | 200 (paginé)   | 404 si appareil absent                |
 | POST    | `/api/aircraft/{aircraftId}/readings`   | `MAINT`        | 201 + Location | 401/403, 404 si appareil absent, 400 si invalide |
@@ -457,6 +463,8 @@ curl -i -X POST http://localhost:8080/api/fatigue/recompute
 | GET     | `/api/aircraft/{id}/fatigue`            | public         | 200            | 404 si appareil absent                |
 | GET     | `/api/fatigue`                          | public         | 200            | —                                     |
 | POST    | `/api/auth/login`                       | public         | 200            | 401 si identifiants invalides, 400 si corps invalide |
+
+Toute écriture peut aussi répondre 413 (corps trop volumineux) ou 429 (trop d'écritures par minute).
 
 ## Persistance : PostgreSQL + Flyway
 

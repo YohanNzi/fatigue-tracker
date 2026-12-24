@@ -30,7 +30,7 @@
         <!-- Non gérée par spring-boot-dependencies : BDD Cucumber (J4), plateforme JUnit 5. -->
         <cucumber.version>7.18.1</cucumber.version>
         <!-- Front Angular (J5.4) : version Node utilisée par le profil fullstack. -->
-        <node.version>v20.20.2</node.version>
+        <node.version>v24.24.0</node.version>
         <frontend-maven-plugin.version>1.15.1</frontend-maven-plugin.version>
     </properties>
 

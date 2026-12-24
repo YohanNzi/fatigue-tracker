@@ -85,6 +85,20 @@ class LoginRateLimiterTest {
         assertThat(rateLimiter.trackedKeys()).isLessThanOrEqualTo(LoginRateLimiter.MAX_TRACKED_KEYS);
     }
 
+    @Test
+    void recordFailure_floodOfRandomUsernames_doesNotEraseTheGlobalCapOfATargetedAccount() {
+        for (int i = 0; i < 3 * LoginRateLimiter.GLOBAL_ATTEMPTS_FACTOR; i++) {
+            rateLimiter.recordFailure("10.0.0." + i, "demo.maint");
+        }
+
+        for (int i = 0; i < 3 * LoginRateLimiter.MAX_TRACKED_KEYS; i++) {
+            rateLimiter.recordFailure(IP, "random-" + i);
+        }
+
+        assertThatThrownBy(() -> rateLimiter.checkNotBlocked("10.0.1.1", "demo.maint"))
+                .isInstanceOf(TooManyLoginAttemptsException.class);
+    }
+
     private void recordFailures(int count) {
         for (int attempt = 0; attempt < count; attempt++) {
             rateLimiter.recordFailure(IP, "demo.maint");

@@ -6,7 +6,8 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
-import java.util.Iterator;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -89,17 +90,30 @@ public class LoginRateLimiter {
         return failuresByKey.size();
     }
 
-    /** Purge les fenêtres expirées ; si la table reste trop pleine, évince des entrées arbitraires. */
+    /**
+     * Purge les fenêtres expirées ; si la table reste trop pleine, évince les entrées qui ont le
+     * moins d'échecs. Un flot de noms aléatoires (un échec chacun) s'évince donc lui-même avant
+     * les comptes qui ont déjà accumulé des échecs.
+     */
     private void makeRoom() {
         failuresByKey.forEach((key, failures) -> failuresByKey.computeIfPresent(key, (k, f) -> {
             removeExpired(f);
             return f.isEmpty() ? null : f;
         }));
-        Iterator<String> keys = failuresByKey.keySet().iterator();
-        while (failuresByKey.size() > EVICTION_TARGET && keys.hasNext()) {
-            keys.next();
-            keys.remove();
+        int excess = failuresByKey.size() - EVICTION_TARGET;
+        if (excess <= 0) {
+            return;
         }
+        // Tailles copiées avant le tri : elles peuvent changer pendant qu'on trie.
+        Map<String, Integer> failureCounts = new HashMap<>();
+        failuresByKey.forEach((key, failures) -> failuresByKey.computeIfPresent(key, (k, f) -> {
+            failureCounts.put(k, f.size());
+            return f;
+        }));
+        failureCounts.entrySet().stream()
+                .sorted(Map.Entry.comparingByValue())
+                .limit(excess)
+                .forEach(entry -> failuresByKey.remove(entry.getKey()));
     }
 
     private static String key(String clientIp, String username) {

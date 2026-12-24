@@ -6,3 +6,9 @@ test('une 500 simulée sur /api/aircraft fait échouer le parcours public', asyn
 
   await expect(openFleet(page)).rejects.toThrow('GET /api/aircraft returned HTTP 500');
 });
+
+test('une 503 simulée sur /api/fatigue est nommée sans attendre le tableau', async ({ page }) => {
+  await page.route('**/api/fatigue', (route) => route.fulfill({ status: 503 }));
+
+  await expect(openFleet(page)).rejects.toThrow('GET /api/fatigue returned HTTP 503');
+});

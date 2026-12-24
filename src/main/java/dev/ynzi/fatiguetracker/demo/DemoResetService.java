@@ -12,7 +12,6 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import javax.sql.DataSource;
@@ -101,8 +100,7 @@ public class DemoResetService {
     }
 
     /** Supprime la flotte entière et rejoue l'unique source SQL du seed de démonstration. */
-    @Transactional
-    void wipeAndSeed() {
+    private void wipeAndSeed() {
         aircraftRepository.deleteAllInBatch();
         new ResourceDatabasePopulator(new ClassPathResource(DEMO_SEED)).execute(dataSource);
     }

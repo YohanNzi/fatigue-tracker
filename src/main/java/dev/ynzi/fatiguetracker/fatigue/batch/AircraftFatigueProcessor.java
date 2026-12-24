@@ -7,7 +7,7 @@ import dev.ynzi.fatiguetracker.fatigue.FatigueStatus;
 import dev.ynzi.fatiguetracker.reading.FlightReading;
 import dev.ynzi.fatiguetracker.reading.FlightReadingRepository;
 import org.springframework.batch.core.annotation.BeforeStep;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;

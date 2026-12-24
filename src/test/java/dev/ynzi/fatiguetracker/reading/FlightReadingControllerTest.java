@@ -1,6 +1,6 @@
 package dev.ynzi.fatiguetracker.reading;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.ynzi.fatiguetracker.aircraft.Aircraft;
 import dev.ynzi.fatiguetracker.aircraft.AircraftNotFoundException;
 import dev.ynzi.fatiguetracker.common.DomainRuleViolationException;
@@ -11,8 +11,8 @@ import dev.ynzi.fatiguetracker.security.SecurityConfig;
 import dev.ynzi.fatiguetracker.security.jwt.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -44,13 +44,13 @@ class FlightReadingControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockBean
+    @MockitoBean
     private FlightReadingService flightReadingService;
 
-    @MockBean
+    @MockitoBean
     private JwtService jwtService;
 
-    @MockBean
+    @MockitoBean
     private UserDetailsService userDetailsService;
 
     @Test

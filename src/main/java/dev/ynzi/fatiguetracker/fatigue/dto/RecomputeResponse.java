@@ -1,6 +1,6 @@
 package dev.ynzi.fatiguetracker.fatigue.dto;
 
-import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.job.JobExecution;
 
 import java.time.LocalDateTime;
 

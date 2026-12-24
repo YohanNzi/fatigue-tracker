@@ -1,6 +1,6 @@
 package dev.ynzi.fatiguetracker.web;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.ynzi.fatiguetracker.common.ApiError;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ReadListener;

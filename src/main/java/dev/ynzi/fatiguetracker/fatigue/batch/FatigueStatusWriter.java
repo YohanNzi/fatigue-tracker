@@ -2,8 +2,8 @@ package dev.ynzi.fatiguetracker.fatigue.batch;
 
 import dev.ynzi.fatiguetracker.fatigue.FatigueStatus;
 import dev.ynzi.fatiguetracker.fatigue.FatigueStatusRepository;
-import org.springframework.batch.item.Chunk;
-import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.Chunk;
+import org.springframework.batch.infrastructure.item.ItemWriter;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

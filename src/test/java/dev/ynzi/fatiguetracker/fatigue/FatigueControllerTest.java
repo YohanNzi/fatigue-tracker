@@ -9,11 +9,12 @@ import dev.ynzi.fatiguetracker.security.SecurityConfig;
 import dev.ynzi.fatiguetracker.security.jwt.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobInstance;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.batch.core.job.parameters.JobParameters;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -38,22 +39,22 @@ class FatigueControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private FatigueService fatigueService;
 
-    @MockBean
+    @MockitoBean
     private AircraftService aircraftService;
 
-    @MockBean
+    @MockitoBean
     private JwtService jwtService;
 
-    @MockBean
+    @MockitoBean
     private UserDetailsService userDetailsService;
 
     @Test
     @WithMockUser(roles = "MAINT")
     void recompute_returnsJobExecutionSummary() throws Exception {
-        JobExecution execution = new JobExecution(new JobInstance(1L, "fatigueRecomputeJob"), 42L, null);
+        JobExecution execution = new JobExecution(42L, new JobInstance(1L, "fatigueRecomputeJob"), new JobParameters());
         execution.setStatus(BatchStatus.COMPLETED);
         execution.setStartTime(LocalDateTime.of(2026, 1, 1, 10, 0));
         execution.setEndTime(LocalDateTime.of(2026, 1, 1, 10, 1));

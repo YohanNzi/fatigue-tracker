@@ -1,7 +1,7 @@
 package dev.ynzi.fatiguetracker.fatigue;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.job.JobExecution;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.Mockito.doThrow;

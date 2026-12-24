@@ -10,8 +10,8 @@ import dev.ynzi.fatiguetracker.reading.FlightReadingRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.test.JobLauncherTestUtils;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.test.JobOperatorTestUtils;
 import org.springframework.batch.test.context.SpringBatchTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Test d'intégration du job Spring Batch {@code fatigueRecomputeJob} contre un vrai
  * Postgres (Testcontainers, migrations Flyway V2/V3 comprises) : insère des appareils
- * et relevés, lance réellement le job via {@link JobLauncherTestUtils}, vérifie
+ * et relevés, lance réellement le job via {@link JobOperatorTestUtils}, vérifie
  * l'indice et l'alerte persistés. Skippé proprement sans Docker (voir
  * {@link AbstractIntegrationTest}).
  * <p>
@@ -38,7 +38,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class FatigueBatchJobIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
-    private JobLauncherTestUtils jobLauncherTestUtils;
+    private JobOperatorTestUtils jobOperatorTestUtils;
 
     @Autowired
     private AircraftRepository aircraftRepository;
@@ -82,7 +82,7 @@ class FatigueBatchJobIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void recomputeJob_persistsFatigueStatusForEveryAircraft() throws Exception {
-        JobExecution execution = jobLauncherTestUtils.launchJob();
+        JobExecution execution = jobOperatorTestUtils.launchJob();
 
         assertThat(execution.getStatus()).isEqualTo(BatchStatus.COMPLETED);
 
@@ -106,13 +106,13 @@ class FatigueBatchJobIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void recomputeJob_rerun_upsertsRatherThanDuplicating() throws Exception {
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.launchJob();
 
         flightReadingRepository.save(new FlightReading(
                 aircraftRepository.findById(lowFatigueAircraftId).orElseThrow(),
                 Instant.parse("2026-02-01T00:00:00Z"), 3, 1.2, 1.0));
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.launchJob();
 
         assertThat(fatigueStatusRepository.findAll())
                 .filteredOn(status -> status.getAircraft().getId().equals(lowFatigueAircraftId))

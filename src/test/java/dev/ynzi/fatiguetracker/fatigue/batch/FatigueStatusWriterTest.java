@@ -5,7 +5,7 @@ import dev.ynzi.fatiguetracker.fatigue.FatigueStatus;
 import dev.ynzi.fatiguetracker.fatigue.FatigueStatusRepository;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.springframework.batch.item.Chunk;
+import org.springframework.batch.infrastructure.item.Chunk;
 
 import java.lang.reflect.Field;
 import java.time.Instant;

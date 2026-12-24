@@ -1,14 +1,14 @@
 package dev.ynzi.fatiguetracker.fatigue;
 
 import dev.ynzi.fatiguetracker.aircraft.AircraftRepository;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobParametersBuilder;
-import org.springframework.batch.core.JobParametersInvalidException;
-import org.springframework.batch.core.launch.JobLauncher;
-import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
-import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
-import org.springframework.batch.core.repository.JobRestartException;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.job.parameters.InvalidJobParametersException;
+import org.springframework.batch.core.launch.JobOperator;
+import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException;
+import org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException;
+import org.springframework.batch.core.launch.JobRestartException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,15 +20,15 @@ import java.util.Optional;
 @Transactional(readOnly = true)
 public class FatigueService {
 
-    private final JobLauncher jobLauncher;
+    private final JobOperator jobOperator;
     private final Job fatigueRecomputeJob;
     private final FatigueStatusRepository fatigueStatusRepository;
     private final AircraftRepository aircraftRepository;
 
-    public FatigueService(JobLauncher jobLauncher, Job fatigueRecomputeJob,
+    public FatigueService(JobOperator jobOperator, Job fatigueRecomputeJob,
                            FatigueStatusRepository fatigueStatusRepository,
                            AircraftRepository aircraftRepository) {
-        this.jobLauncher = jobLauncher;
+        this.jobOperator = jobOperator;
         this.fatigueRecomputeJob = fatigueRecomputeJob;
         this.fatigueStatusRepository = fatigueStatusRepository;
         this.aircraftRepository = aircraftRepository;
@@ -50,9 +50,9 @@ public class FatigueService {
                 .addLong("timestamp", System.currentTimeMillis())
                 .toJobParameters();
         try {
-            return jobLauncher.run(fatigueRecomputeJob, jobParameters);
+            return jobOperator.run(fatigueRecomputeJob, jobParameters);
         } catch (JobExecutionAlreadyRunningException | JobRestartException
-                 | JobInstanceAlreadyCompleteException | JobParametersInvalidException e) {
+                 | JobInstanceAlreadyCompleteException | InvalidJobParametersException e) {
             throw new FatigueRecomputeException("Impossible de lancer le recalcul de fatigue : " + e.getMessage(), e);
         }
     }

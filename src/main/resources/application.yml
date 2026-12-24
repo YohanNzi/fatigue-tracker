@@ -10,18 +10,25 @@ spring:
   application:
     name: fatigue-tracker
 
+  jackson:
+    deserialization:
+      # Jackson 3 refuse par défaut un nombre absent, avant la validation : l'API perdrait ses
+      # messages par champ. On garde le comportement de Jackson 2 (absent = 0).
+      fail-on-null-for-primitives: false
+
   datasource:
     url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:fatiguetracker}
     driver-class-name: org.postgresql.Driver
     username: ${POSTGRES_USER:fatiguetracker}
     password: ${POSTGRES_PASSWORD:fatiguetracker}
 
+  mongodb:
+    # Stockage des relevés bruts (J5.5). Surchargé via MONGODB_URI (docker-compose,
+    # prod). La persistance brute est best-effort : l'app démarre et ingère même si
+    # Mongo est indisponible (voir FlightReadingService + management.health.mongodb).
+    uri: ${MONGODB_URI:mongodb://localhost:27017/fatiguetracker}
   data:
     mongodb:
-      # Stockage des relevés bruts (J5.5). Surchargé via MONGODB_URI (docker-compose,
-      # prod). La persistance brute est best-effort : l'app démarre et ingère même si
-      # Mongo est indisponible (voir FlightReadingService + management.health.mongo).
-      uri: ${MONGODB_URI:mongodb://localhost:27017/fatiguetracker}
       # false : pas de connexion Mongo au démarrage (création d'index différée) → l'app
       # démarre même si Mongo est indisponible, cohérent avec l'archivage best-effort.
       # La connexion se fait à la première utilisation du store brut.
@@ -91,7 +98,7 @@ management:
   health:
     # Le store brut Mongo est auxiliaire et best-effort : son indisponibilité ne doit
     # pas faire basculer la santé (liveness) de l'application à DOWN.
-    mongo:
+    mongodb:
       enabled: false
 
 # JWT stateless (J3, voir dev.ynzi.fatiguetracker.security). "secret" DOIT être

@@ -1,7 +1,7 @@
 package dev.ynzi.fatiguetracker.cucumber;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import dev.ynzi.fatiguetracker.fatigue.FatigueProperties;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;

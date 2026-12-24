@@ -1,6 +1,6 @@
 package dev.ynzi.fatiguetracker.aircraft;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.ynzi.fatiguetracker.aircraft.dto.AircraftRequest;
 import dev.ynzi.fatiguetracker.security.RestAccessDeniedHandler;
 import dev.ynzi.fatiguetracker.security.RestAuthenticationEntryPoint;
@@ -8,8 +8,8 @@ import dev.ynzi.fatiguetracker.security.SecurityConfig;
 import dev.ynzi.fatiguetracker.security.jwt.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -46,13 +46,13 @@ class AircraftControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockBean
+    @MockitoBean
     private AircraftService aircraftService;
 
-    @MockBean
+    @MockitoBean
     private JwtService jwtService;
 
-    @MockBean
+    @MockitoBean
     private UserDetailsService userDetailsService;
 
     @Test
@@ -85,6 +85,17 @@ class AircraftControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("registration"));
+    }
+
+    @Test
+    @WithMockUser(roles = "MAINT")
+    void create_withEmptyBody_namesEveryMissingField() throws Exception {
+        // flightHours absent : 0 par défaut, il ne doit pas masquer les messages de validation.
+        mockMvc.perform(post("/api/aircraft")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.length()").value(2));
     }
 
     @Test

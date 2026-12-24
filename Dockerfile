@@ -23,6 +23,8 @@ COPY frontend/ frontend/
 # -Pfullstack : construit le front et l'empaquette dans le jar (mono-artefact servi
 # par Spring). SANS ce profil, le jar est backend-only (front absent).
 RUN ./mvnw -B -DskipTests -Pfullstack package
+# Jar extrait (application + lib/) : la JVM n'a plus à lire des jars imbriqués au démarrage.
+RUN java -Djarmode=tools -jar target/fatigue-tracker-*.jar extract --destination target/extracted
 
 # --- Étage 2 : runtime ---------------------------------------------------------
 FROM eclipse-temurin:21-jre AS runtime
@@ -31,14 +33,17 @@ WORKDIR /app
 # Utilisateur non privilégié plutôt que root (bonne pratique de moindre privilège).
 RUN groupadd --system fatiguetracker && useradd --system --gid fatiguetracker fatiguetracker
 
-COPY --from=build /workspace/target/fatigue-tracker-*.jar /app/app.jar
-RUN chown fatiguetracker:fatiguetracker /app/app.jar
+# lib/ d'abord : cette couche ne change qu'avec les dépendances.
+COPY --from=build --chown=fatiguetracker:fatiguetracker /workspace/target/extracted/lib/ /app/lib/
+COPY --from=build --chown=fatiguetracker:fatiguetracker /workspace/target/extracted/fatigue-tracker-*.jar /app/app.jar
 USER fatiguetracker
 
 EXPOSE 8080
 
 # Cap le heap sur la RAM réellement allouée au conteneur (Render free = 512 Mo) :
 # évite un OOM-kill silencieux. Le port réel vient de PORT (cf. application.yml).
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70.0"
+# TieredStopAtLevel=1 : compilation rapide seulement. Avec 0,1 CPU (Render free), le compilateur
+# optimisant prend le temps du démarrage. À retirer sur une instance avec un CPU entier.
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70.0 -XX:TieredStopAtLevel=1"
 
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

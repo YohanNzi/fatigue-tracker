@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, inject, signal } from '@angular/core';
+import { Component, Input, OnDestroy, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -8,6 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
+import { Subscription } from 'rxjs';
 
 import { FatigueApiService } from '../services/fatigue-api.service';
 import { AircraftResponse, FatigueStatusResponse, FlightReadingResponse } from '../models/fatigue.models';
@@ -39,8 +40,12 @@ import { AircraftResponse, FatigueStatusResponse, FlightReadingResponse } from '
     templateUrl: './aircraft-detail.component.html',
     styleUrl: './aircraft-detail.component.scss'
 })
-export class AircraftDetailComponent {
+export class AircraftDetailComponent implements OnDestroy {
   private readonly api = inject(FatigueApiService);
+
+  /** Requêtes en cours, annulées au changement d'appareil ou de page : une réponse tardive n'écrase rien. */
+  private aircraftRequests = new Subscription();
+  private readingsRequest?: Subscription;
 
   @Input() embedded = false;
 
@@ -71,30 +76,42 @@ export class AircraftDetailComponent {
     this.loadAll();
   }
 
+  ngOnDestroy(): void {
+    this.aircraftRequests.unsubscribe();
+    this.readingsRequest?.unsubscribe();
+  }
+
   private loadAll(): void {
+    this.aircraftRequests.unsubscribe();
+    this.aircraftRequests = new Subscription();
     this.aircraftError.set(null);
     this.aircraft.set(null);
     this.fatigue.set(null);
-    this.api.getAircraft(this.aircraftId).subscribe({
-      next: (aircraft) => this.aircraft.set(aircraft),
-      error: (err) =>
-        this.aircraftError.set(
-          err.status === 404
-            ? 'Cet appareil est introuvable : il a peut-être été retiré de la flotte. Choisissez-en un autre dans la liste.'
-            : 'Impossible de charger cet appareil : serveur injoignable. Réessayez dans quelques secondes.'
-        )
-    });
-    this.api.getAircraftFatigue(this.aircraftId).subscribe({
-      next: (fatigue) => this.fatigue.set(fatigue),
-      error: () => this.fatigue.set(null)
-    });
+    this.aircraftRequests.add(
+      this.api.getAircraft(this.aircraftId).subscribe({
+        next: (aircraft) => this.aircraft.set(aircraft),
+        error: (err) =>
+          this.aircraftError.set(
+            err.status === 404
+              ? 'Cet appareil est introuvable : il a peut-être été retiré de la flotte. Choisissez-en un autre dans la liste.'
+              : 'Impossible de charger cet appareil : serveur injoignable. Réessayez dans quelques secondes.'
+          )
+      })
+    );
+    this.aircraftRequests.add(
+      this.api.getAircraftFatigue(this.aircraftId).subscribe({
+        next: (fatigue) => this.fatigue.set(fatigue),
+        error: () => this.fatigue.set(null)
+      })
+    );
     this.loadReadings();
   }
 
   loadReadings(): void {
     this.loadingReadings.set(true);
     this.readingsError.set(null);
-    this.api.getReadings(this.aircraftId, this.pageIndex(), this.pageSize()).subscribe({
+    this.readingsRequest?.unsubscribe();
+    this.readingsRequest = this.api.getReadings(this.aircraftId, this.pageIndex(), this.pageSize()).subscribe({
       next: (page) => {
         this.readings.set(page.content);
         this.totalReadings.set(page.page.totalElements);
